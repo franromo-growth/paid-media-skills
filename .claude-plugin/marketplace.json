@@ -1,0 +1,14 @@
+{
+  "name": "paid-media-skills",
+  "description": "Read-only paid media reviews for Claude Code, scored against planted answers.",
+  "owner": {
+    "name": "Fran Romo"
+  },
+  "plugins": [
+    {
+      "name": "paid-media-skills",
+      "source": "./",
+      "description": "Three read-only reviews for a paid media account: search terms, the week, and Meta ads."
+    }
+  ]
+}

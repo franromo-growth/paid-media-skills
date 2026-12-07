@@ -1,0 +1,7 @@
+{
+  "name": "paid-media-skills",
+  "description": "Three read-only reviews for a paid media account: search terms, the week, and Meta ads. A script does the arithmetic and Claude does the reading.",
+  "version": "1.0.0",
+  "author": { "name": "Fran Romo" },
+  "license": "MIT"
+}
