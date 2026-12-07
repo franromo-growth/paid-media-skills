@@ -8,7 +8,15 @@ import unittest
 from datetime import date
 
 from paid_media import creatives, terms, weekly
-from paid_media.data import DATA_DIR, ROOT, load, poisson_at_least, poisson_at_most, signed
+from paid_media.data import (
+    DATA_DIR,
+    ROOT,
+    gap_by_luck,
+    load,
+    poisson_at_least,
+    poisson_at_most,
+    signed,
+)
 
 TRUTH = json.loads((DATA_DIR / "ground_truth.json").read_text(encoding="utf-8"))
 
@@ -18,6 +26,21 @@ class Helpers(unittest.TestCase):
         self.assertAlmostEqual(poisson_at_most(0, 2.0), 0.1353, places=4)
         self.assertAlmostEqual(poisson_at_least(1, 2.0), 0.8647, places=4)
         self.assertEqual(poisson_at_least(0, 2.0), 1.0)
+
+    def test_poisson_holds_for_a_large_account(self):
+        # exp(-mean) alone is zero from a mean of about 745.
+        self.assertAlmostEqual(poisson_at_most(2000, 2000.0), 0.506, places=3)
+        self.assertAlmostEqual(poisson_at_least(2000, 2000.0), 0.503, places=3)
+        self.assertLess(poisson_at_most(1800, 2000.0), 1e-5)
+        self.assertLess(poisson_at_least(2200, 2000.0), 1e-5)
+        self.assertAlmostEqual(poisson_at_least(11, 3.5), 0.00102, places=5)
+        self.assertEqual(poisson_at_least(1, 0.0), 0.0)
+
+    def test_gap_by_luck_is_the_exact_test(self):
+        self.assertAlmostEqual(gap_by_luck(7, 34, 11, 26), 0.0912, places=4)
+        self.assertAlmostEqual(gap_by_luck(4, 33, 2, 12), 0.6503, places=4)
+        self.assertAlmostEqual(gap_by_luck(3, 10, 3, 10), 1.0)
+        self.assertIsNone(gap_by_luck(0, 0, 3, 10))
 
     def test_no_minus_zero(self):
         self.assertEqual(signed(-0.001), "+0%")
@@ -58,14 +81,69 @@ class SearchTerms(unittest.TestCase):
             for t in c["terms"]
             if self.truth["terms"][t["term"]]["waste"]
         ]
-        proven = [t for t in wasted if t["chance"] < 0.05]
+        proven = [t for t in wasted if t["chance"] is not None and t["chance"] < 0.05]
         self.assertGreater(len(wasted), 100)
         self.assertLess(len(proven) / len(wasted), 0.1)
 
-    def test_listed_terms_cover_part_of_the_spend(self):
+    def test_listed_terms_cover_the_planted_share_of_the_spend(self):
+        # The same weeks on both sides, whatever day of the week the review runs.
+        for day in (date(2026, 6, 28), date(2026, 6, 30), date(2026, 6, 24)):
+            for c in terms.review(load(as_of=day)):
+                self.assertAlmostEqual(
+                    c["listed_share"], self.truth["listed_share_of_clicks"], delta=0.01
+                )
+
+    def test_window_is_thirteen_full_weeks(self):
+        for day in (date(2026, 6, 28), date(2026, 6, 30)):
+            start, end = terms.window(day)
+            self.assertEqual((start, end), (date(2026, 3, 30), date(2026, 6, 28)))
+            weeks = {r["week"] for r in load(as_of=day).terms if start <= r["week"] <= end}
+            self.assertEqual(len(weeks), 13)
+
+    def test_a_term_that_beats_its_expected_leads_has_no_shortfall(self):
         for c in self.review.values():
-            self.assertGreater(c["listed_share"], 0.6)
-            self.assertLess(c["listed_share"], 0.95)
+            for t in c["terms"]:
+                self.assertEqual(t["chance"] is None, t["leads"] >= t["expected"], t["term"])
+
+    def test_long_tail_is_rolled_up_by_word(self):
+        new = self.truth["new_waste"]
+        c = self.review[new["campaign_id"]]
+        small = [t for t in c["terms"] if t["clicks"] < terms.FLOOR]
+        self.assertGreater(len(small), 50)
+        text = terms.render(self.data, "FR")
+        self.assertIn(f"{len(small)} more searches had fewer than", text)
+        for t in small[:20]:
+            self.assertNotIn(f"| {t['term']} |", text)
+        # The planted growth shows on the word its searches share.
+        word = next(w for w in c["words"] if w["word"] == "modèle")
+        self.assertGreater(word["share"], 2 * word["share_before"])
+
+    def test_negatives_match_as_the_platform_does(self):
+        self.assertTrue(terms.blocks("offre emploi", "offre emploi comptable paris"))
+        self.assertFalse(terms.blocks("offre emploi", "emploi offre comptable"))
+        self.assertFalse(terms.blocks("modèle", "modèles note de frais"))
+        self.assertTrue(terms.blocks("[tallybrook app]", "tallybrook app"))
+        self.assertFalse(terms.blocks("[tallybrook app]", "tallybrook app login"))
+
+    def test_negatives_are_added_up_once_and_show_what_they_block(self):
+        c = self.review["fr_google_search_generic"]
+        hit = {t["term"]: t for t in c["terms"] if terms.blocks("gratuit", t["term"])} | {
+            t["term"]: t for t in c["terms"] if terms.blocks("modèle", t["term"])
+        }
+        text = terms.render_negatives(self.data, ["gratuit", "modèle"], "FR", terms.WEEKS)
+        cost = sum(t["cost"] for t in hit.values())
+        self.assertIn(f"Together, counting each search once: {len(hit)} searches", text)
+        self.assertIn(f"€{cost:,.0f}", text)
+        # "gratuit" blocks the free trial too, and the report names it.
+        self.assertIn("essai gratuit", text)
+        self.assertIn("None of them matches", terms.render_negatives(self.data, ["zzz"], "FR", 13))
+
+    def test_a_campaign_with_rows_and_no_clicks_does_not_break_it(self):
+        data = load()
+        for row in data.terms:
+            if row["campaign_id"] == "nl_google_search_brand":
+                row["clicks"] = 0
+        self.assertNotIn("nl_google_search_brand", {c["campaign_id"] for c in terms.review(data)})
 
 
 class Weekly(unittest.TestCase):
@@ -94,7 +172,28 @@ class Weekly(unittest.TestCase):
 
     def test_a_week_with_nothing_lists_nothing(self):
         self.assertEqual(self.moved(date(2026, 6, 7)), {})
-        self.assertIn("None of the 37 campaigns", weekly.render(load(as_of=date(2026, 6, 7))))
+        text = weekly.render(load(as_of=date(2026, 6, 7)))
+        self.assertIn("None of the 37 campaigns", text)
+        self.assertIn("listed under 0.5%", text)
+        # Early in the month the line for spend is wider, and nobody is off.
+        self.assertIn("Spend within 20% of the budget to date", text)
+        self.assertNotIn("(off)", text)
+
+    def test_listed_campaigns_come_with_their_euros(self):
+        text = weekly.render(load(as_of=date(2026, 6, 21)))
+        self.assertIn("- de_google_search_generic: €1,469 spent against a usual €1,195", text)
+        self.assertIn("At the usual price its clicks would have cost €389 less.", text)
+
+    def test_a_campaign_with_no_usual_leads_is_not_listed_for_one_lead(self):
+        data = load(as_of=date(2026, 6, 21))
+        week = weekly.last_full_week(data.as_of)
+        data.leads = [
+            x for x in data.leads if x["campaign_id"] != "nl_linkedin" or x["date"] >= week
+        ]
+        review = weekly.review(data)
+        nl = next(c for c in review["campaigns"] if c["campaign_id"] == "nl_linkedin")
+        self.assertEqual(nl["usual_leads"], 0)
+        self.assertEqual([m for m in nl["moves"] if m["measure"] == "Leads"], [])
 
     def test_report_counts_its_own_usual_lines(self):
         usual = weekly.usual_lines(self.data, date(2026, 6, 22))
@@ -126,6 +225,31 @@ class Creatives(unittest.TestCase):
             self.assertLess(ad["cost"] / ad["leads"], total["cost"] / total["leads"])
             self.assertGreater(ad["free"] / ad["leads"], 0.5)
             self.assertLess(ad["qualified"] / ad["judged"], total["qualified"] / total["judged"])
+
+    def test_false_winners_cost_more_per_qualified_lead_than_the_other_ads(self):
+        # The point of the plant: cheap by the lead, dear by the qualified lead,
+        # against the other ads of the campaign with the ad itself left out.
+        for ad_id in self.planted["false_winner"]:
+            ad, rest = self.ads[ad_id], self.ads[ad_id]["rest"]
+            self.assertLess(ad["cost"] / ad["leads"], rest["cost"] / rest["leads"])
+            theirs = rest["judged_cost"] / rest["qualified"]
+            ours = ad["judged_cost"] / ad["qualified"] if ad["qualified"] else float("inf")
+            self.assertGreater(ours, 1.5 * theirs, ad_id)
+            self.assertLess(ad["gap_by_luck"], 0.06, ad_id)
+
+    def test_most_ads_cannot_be_told_apart_on_quality(self):
+        ordinary = [
+            a
+            for k, a in self.ads.items()
+            if TRUTH["meta_ads"]["ads"][k]["planted"] is None and a["gap_by_luck"] is not None
+        ]
+        unclear = [a for a in ordinary if a["gap_by_luck"] > 0.2]
+        self.assertGreater(len(unclear) / len(ordinary), 0.6)
+
+    def test_campaign_frequency_is_shown(self):
+        text = creatives.render(load(), "ES")
+        self.assertIn("frequency of 3.7 a week", text)
+        self.assertIn("It does not give them by ad.", text)
 
     def test_fatigued_ads_lose_click_through(self):
         for ad_id in self.planted["fatigued"]:

@@ -10,8 +10,9 @@ weeks against the twelve before.
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import timedelta
 
-from .data import Data, arguments, eur, load, pct, signed, table
+from .data import Data, arguments, eur, gap_by_luck, load, monday, pct, signed, table
 
 RECENT_DAYS = 28
 QUALITY_DAYS = 91
@@ -89,15 +90,38 @@ def review(data: Data, market: str | None = None) -> list[dict]:
     out = []
     for campaign_id, ads in campaigns.items():
         keys = ("cost", "leads", "judged", "qualified", "judged_cost")
+        total = {key: sum(a[key] for a in ads) for key in keys}
+        for a in ads:
+            # Each ad is set against the other ads of its campaign, itself left out.
+            rest = {key: total[key] - a[key] for key in keys}
+            a["rest"] = rest
+            a["gap_by_luck"] = gap_by_luck(
+                a["qualified"], a["judged"], rest["qualified"], rest["judged"]
+            )
         out.append(
             dict(
                 campaign_id=campaign_id,
                 market=data.campaigns[campaign_id]["market"],
-                total={key: sum(a[key] for a in ads) for key in keys},
+                delivery=_delivery(data, campaign_id),
+                total=total,
                 ads=sorted(ads, key=lambda a: -a["recent_cost"]),
             )
         )
     return sorted(out, key=lambda c: -c["total"]["cost"])
+
+
+def _delivery(data: Data, campaign_id: str) -> dict | None:
+    """Frequency and audience reached, as the platform gives them for the campaign."""
+    week = monday(data.as_of + timedelta(days=1)) - timedelta(days=7)
+    now = data.delivery.get((week, campaign_id))
+    before = data.delivery.get((week - timedelta(days=BASE_DAYS), campaign_id))
+    if not now or not now.get("frequency_7d"):
+        return None
+    return dict(
+        frequency=float(now["frequency_7d"]),
+        reached=float(now["audience_reached_share"]),
+        frequency_before=float(before["frequency_7d"]) if before else None,
+    )
 
 
 def render(data: Data, market: str | None = None) -> str:
@@ -109,7 +133,11 @@ def render(data: Data, market: str | None = None) -> str:
         f'Everything is the last {QUALITY_DAYS} days unless it says otherwise. "Qualified" '
         f"is the share of leads that marketing qualified within {MQL_DAYS} days, counting "
         "only leads old enough to have had that time, and the cost of a qualified lead "
-        f"counts the spend of those same days. The trend sets the last {RECENT_DAYS} days "
+        'counts the spend of those same days. "The other ads" are the rest of the '
+        'campaign with that ad left out. "Gap by luck" is the chance of a difference in '
+        "qualified share at least this large between the ad and the other ads if their "
+        "leads were really alike: under 5% the difference is real, above 20% these "
+        f"counts cannot tell them apart. The trend sets the last {RECENT_DAYS} days "
         f"against the {BASE_DAYS // 7} weeks before. Leads are the CRM's, by the ad "
         "recorded on the landing page.",
         "",
@@ -123,12 +151,13 @@ def render(data: Data, market: str | None = None) -> str:
             f"{eur(t['cost'] / t['leads']) if t['leads'] else 'no leads'} per lead. "
             f"{pct(t['qualified'] / t['judged']) if t['judged'] else 'None'} of their leads "
             "qualified and a qualified lead cost "
-            f"{eur(t['judged_cost'] / t['qualified']) if t['qualified'] else 'nothing yet'}.",
+            f"{eur(t['judged_cost'] / t['qualified']) if t['qualified'] else 'nothing yet'}."
+            + _delivery_line(c["delivery"]),
             "",
         ]
         rows = []
         for a in c["ads"]:
-            trend = ""
+            trend, rest = "", a["rest"]
             if a["leads_per_euro_change"] is not None:
                 trend = f"{signed(a['leads_per_euro_change'])} (from {a['base_leads']} leads)"
             rows.append(
@@ -142,7 +171,12 @@ def render(data: Data, market: str | None = None) -> str:
                     eur(a["cost"] / a["leads"]) if a["leads"] else "",
                     f"{pct(a['free'] / a['leads'])} of {a['leads']}" if a["leads"] else "",
                     f"{pct(a['qualified'] / a['judged'])} of {a['judged']}" if a["judged"] else "",
-                    eur(a["judged_cost"] / a["qualified"]) if a["qualified"] else "",
+                    _per_qualified(a) if a["judged"] else "",
+                    f"{pct(rest['qualified'] / rest['judged'])} of {rest['judged']}"
+                    if rest["judged"]
+                    else "",
+                    _per_qualified(rest) if rest["judged"] else "",
+                    "" if a["gap_by_luck"] is None else pct(a["gap_by_luck"]),
                     "" if a["click_through_change"] is None else signed(a["click_through_change"]),
                     trend,
                 ]
@@ -159,12 +193,31 @@ def render(data: Data, market: str | None = None) -> str:
                 "On free email",
                 "Qualified",
                 "Cost per qualified lead",
+                "Qualified, the other ads",
+                "Cost per qualified lead, the other ads",
+                "Gap by luck",
                 "Click-through, trend",
                 "Leads per euro, trend",
             ],
             rows,
         )
     return "\n".join(out)
+
+
+def _per_qualified(cell: dict) -> str:
+    if cell["qualified"]:
+        return eur(cell["judged_cost"] / cell["qualified"])
+    return f"none in {eur(cell['judged_cost'])}"
+
+
+def _delivery_line(d: dict | None) -> str:
+    if not d:
+        return ""
+    before = f" ({d['frequency_before']:.1f} twelve weeks earlier)" if d["frequency_before"] else ""
+    return (
+        f" The platform gives the campaign a frequency of {d['frequency']:.1f} a week{before} "
+        f"and {pct(d['reached'])} of its audience reached. It does not give them by ad."
+    )
 
 
 def main() -> None:

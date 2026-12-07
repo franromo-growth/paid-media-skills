@@ -41,6 +41,7 @@ class Data:
     ads_daily: list = field(default_factory=list)
     targets: dict = field(default_factory=dict)  # (month, market) -> budget, leads
     demand: dict = field(default_factory=dict)  # (week, market) -> organic brand clicks
+    delivery: dict = field(default_factory=dict)  # (week, campaign_id) -> platform's row
     missing: list = field(default_factory=list)
 
 
@@ -115,6 +116,11 @@ def load(folder: Path = DATA_DIR, as_of: date | None = None) -> Data:
         for r in read(folder, "meta_ads_daily.csv")
         if date.fromisoformat(r["date"]) <= as_of
     ]
+    data.delivery = {
+        (date.fromisoformat(r["week_start"]), r["campaign_id"]): r
+        for r in read(folder, "delivery_weekly.csv")
+        if date.fromisoformat(r["week_start"]) + timedelta(days=6) <= as_of
+    }
     data.targets = {
         (r["month"], r["market"]): (float(r["budget_eur"]), int(r["target_leads"]))
         for r in read(folder, "targets_monthly.csv")
@@ -148,15 +154,55 @@ def poisson_at_most(k: int, mean: float) -> float:
     """Chance of k or fewer events when `mean` are expected."""
     if mean <= 0:
         return 1.0
-    term = total = math.exp(-mean)
-    for i in range(1, k + 1):
-        term *= mean / i
-        total += term
-    return min(total, 1.0)
+    if k < 0:
+        return 0.0
+    # Summed in logarithms: exp(-mean) alone is zero for a mean in the hundreds.
+    logs = [i * math.log(mean) - mean - math.lgamma(i + 1) for i in range(k + 1)]
+    top = max(logs)
+    return min(1.0, math.exp(top) * sum(math.exp(x - top) for x in logs))
 
 
 def poisson_at_least(k: int, mean: float) -> float:
-    return 1.0 if k <= 0 else max(0.0, 1.0 - poisson_at_most(k - 1, mean))
+    """Chance of k or more events when `mean` are expected."""
+    if k <= 0:
+        return 1.0
+    if mean <= 0:
+        return 0.0
+    if k > mean:
+        # The upper tail, summed directly so that a small chance stays exact.
+        total, i = 0.0, k
+        while True:
+            term = math.exp(i * math.log(mean) - mean - math.lgamma(i + 1))
+            total += term
+            if term < 1e-12 * total or i > k + 10 * (math.sqrt(mean) + 10):
+                break
+            i += 1
+        return min(1.0, total)
+    return max(0.0, 1.0 - poisson_at_most(k - 1, mean))
+
+
+def gap_by_luck(hits: int, of: int, other_hits: int, other_of: int) -> float | None:
+    """Chance that two shares differ this much when both groups are really alike.
+
+    Fisher's exact test, both ways: the chance of a split of the same hits
+    between the two groups at least as uneven as the one seen.
+    """
+    if not of or not other_of:
+        return None
+    total_hits, total = hits + other_hits, of + other_of
+
+    def log_choose(n: int, r: int) -> float:
+        return math.lgamma(n + 1) - math.lgamma(r + 1) - math.lgamma(n - r + 1)
+
+    def log_p(x: int) -> float:
+        return (
+            log_choose(of, x) + log_choose(other_of, total_hits - x) - log_choose(total, total_hits)
+        )
+
+    seen = log_p(hits)
+    low, high = max(0, total_hits - other_of), min(of, total_hits)
+    chance = sum(math.exp(log_p(x)) for x in range(low, high + 1) if log_p(x) <= seen + 1e-9)
+    return min(1.0, chance)
 
 
 def eur(amount: float, digits: int = 0) -> str:

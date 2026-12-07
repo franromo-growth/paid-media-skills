@@ -32,6 +32,8 @@ RARE = 0.005  # chance below which a count of leads is listed
 LOW_DAY = 0.6  # a day that spends under this share of its usual weekday...
 LOW_DAYS = 2  # ...is listed when the week has at least this many
 HISTORY_WEEKS = 26  # how far back the report counts its own lines
+PACE = 0.10  # spend this far from the budget to date is worth a look...
+EARLY, EARLY_PACE = 1 / 3, 0.20  # ...and twice as far in the first third of the month
 
 
 def last_full_week(as_of: date) -> date:
@@ -116,7 +118,8 @@ def review(data: Data, market: str | None = None, week: date | None = None) -> d
             if now["leads"] < usual_leads
             else poisson_at_least(now["leads"], usual_leads)
         )
-        if chance < RARE:
+        # A campaign with no leads in eight weeks has no usual count to be far from.
+        if usual_leads > 0 and chance < RARE:
             moves.append(
                 dict(
                     measure="Leads",
@@ -131,7 +134,7 @@ def review(data: Data, market: str | None = None, week: date | None = None) -> d
                 campaign_id=campaign_id,
                 market=campaign["market"],
                 now=now,
-                usual_cost=statistics.fmean(w["cost"] for w in before),
+                usual_cost=statistics.median(w["cost"] for w in before),
                 usual_leads=usual_leads,
                 moves=moves,
                 days=_low_days(data, campaign_id, week),
@@ -233,6 +236,7 @@ def _month(data: Data, day: date, market: str | None) -> list:
                 cost=cost,
                 target=target,
                 leads=leads,
+                pace=cost / (budget * elapsed) - 1 if budget and elapsed else 0.0,
                 chance=poisson_at_most(leads, expected)
                 if leads < expected
                 else poisson_at_least(leads, expected),
@@ -252,7 +256,8 @@ def render(data: Data, market: str | None = None) -> str:
         f"below {FAR:.0f}, or a change under {pct(SMALL)}, is an ordinary week and is not "
         "listed. Leads are counts, so they "
         "get the chance of a week this far from usual happening by luck, and are listed "
-        f"under {pct(RARE)}. Leads are the CRM's paid leads by the day they were created.",
+        f"under {pct(RARE, 1)}. Leads are the CRM's paid leads by the day they were created. "
+        "Usual spend is the median of the eight weeks, usual leads their average.",
         "",
         '"Demand" is the week\'s unpaid clicks on the brand name against the same eight '
         "weeks: it moves with the calendar and not with the ads.",
@@ -323,15 +328,20 @@ def render(data: Data, market: str | None = None) -> str:
                 ["Campaign", "Day", "Spend", "Usual for that weekday"],
                 [[name, f"{d[0]} ({d[0]:%a})", eur(d[1]), eur(d[2])] for name, d in days],
             )
-            for c in moved:
-                if c["days"] and c["cpc"][0]:
-                    out += [
-                        f"{c['campaign_id']} over the whole week: {eur(c['now']['cost'])} "
-                        f"against a usual {eur(c['usual_cost'])}, {c['clicks'][0]:,} clicks "
-                        f"against {c['clicks'][1]:,.0f}, {eur(c['cpc'][0], 2)} per click "
-                        f"against {eur(c['cpc'][1], 2)}.",
-                        "",
-                    ]
+        out += ["Each of these campaigns over the whole week, so nothing has to be added up:", ""]
+        for c in moved:
+            if not c["cpc"][0]:
+                continue
+            price = c["clicks"][0] * (c["cpc"][0] - c["cpc"][1])
+            out += [
+                f"- {c['campaign_id']}: {eur(c['now']['cost'])} spent against a usual "
+                f"{eur(c['usual_cost'])}, {c['clicks'][0]:,} clicks against "
+                f"{c['clicks'][1]:,.0f}, {eur(c['cpc'][0], 2)} per click against "
+                f"{eur(c['cpc'][1], 2)}, {c['now']['leads']} leads against a usual "
+                f"{c['usual_leads']:.1f}. At the usual price its clicks would have cost "
+                f"{eur(abs(price))} {'less' if price > 0 else 'more'}."
+            ]
+        out += [""]
     usual = usual_lines(data, week, market)
     out += [
         f"The other {len(r['campaigns']) - len(moved)} campaigns are inside their usual range."
@@ -346,20 +356,38 @@ def render(data: Data, market: str | None = None) -> str:
     ]
     if r["month"]:
         share = r["month"][0]["elapsed"]
+        line = EARLY_PACE if share < EARLY else PACE
         out += [
             f"## Month to {end} against the plan",
             "",
             f'{pct(share)} of the month has passed. The plan is monthly, so "expected by '
-            'now" spreads it evenly over the days.',
+            'now" spreads it evenly over the days, which a month that starts on a weekend '
+            f"or holds a holiday does not do. Spend within {pct(line)} of the budget to date "
+            "is on plan at this point of the month"
+            + (
+                f": in the first third a few days decide the figure, and the line is "
+                f"{pct(PACE)} after that."
+                if share < EARLY
+                else "."
+            ),
             "",
         ]
         out += table(
-            ["Market", "Spend", "Budget by now", "Leads", "Target by now", "Chance of this gap"],
+            [
+                "Market",
+                "Spend",
+                "Budget by now",
+                "Spend against budget",
+                "Leads",
+                "Target by now",
+                "Chance of this gap",
+            ],
             [
                 [
                     m["market"],
                     eur(m["cost"]),
                     eur(m["budget"] * m["elapsed"]),
+                    signed(m["pace"]) + ("" if abs(m["pace"]) <= line else " (off)"),
                     m["leads"],
                     f"{m['target'] * m['elapsed']:.0f}",
                     pct(m["chance"]),
