@@ -23,6 +23,12 @@ had and how its share of clicks has moved.
 python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--market FR] [--as-of 2026-06-30] [--data path/to/csv/folder]
 ```
 
+Run it as a single command that starts with `python3`, exactly in this form. Do
+not put `cd` in front, do not pipe it and do not chain anything after it: this
+skill may only run `python3`, and any other command is refused. Read files with
+the Read tool. If a command is refused, run the plain form again before telling
+the user it cannot be done.
+
 - `--market` when the user names a market. Without it the report covers all of them, and
   it is long: prefer one market at a time.
 - `--as-of` when the user gives a date or says "as of". Without it, the last day in the data.

@@ -19,6 +19,12 @@ be able to say it. You change nothing in the account.
 python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--as-of 2026-06-14] [--market FR] [--data path/to/csv/folder]
 ```
 
+Run it as a single command that starts with `python3`, exactly in this form. Do
+not put `cd` in front, do not pipe it and do not chain anything after it: this
+skill may only run `python3`, and any other command is refused. Read files with
+the Read tool. If a command is refused, run the plain form again before telling
+the user it cannot be done.
+
 - `--as-of` when the user gives a date ("today is", "as of"). The report then covers
   the last full Monday-to-Sunday week that had ended by that day. Without it, the
   last day in the data.
