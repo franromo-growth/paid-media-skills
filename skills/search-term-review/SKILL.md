@@ -15,13 +15,27 @@ output is a recommendation.
 
 ## 1. Get the numbers
 
-Run the report. It reads the account's CSV files and prints every listed term
-of every search campaign with its cost, its leads, the leads it should have
-had and how its share of clicks has moved.
+Run the report. It reads the account's CSV files and prints, for every search
+campaign, each listed term with its cost, its leads, the leads it should have
+had and how its share of clicks has moved. Searches with a handful of clicks
+are not listed one by one: they are added up under the words they share, in a
+second table.
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--market FR] [--as-of 2026-06-30] [--data path/to/csv/folder]
 ```
+
+Once you know which negative keywords you would propose, run it a second time
+with them, separated by `|`. Write exact match as `[the search]`, anything
+else is phrase match:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" --market FR --as-of 2026-06-30 --negatives "modèle|offre emploi|[spendoro connexion]"
+```
+
+It answers two things you must not work out yourself: every search each
+negative would block, and the total they would block together, in euros and as
+a share of the listed spend.
 
 Run it as a single command that starts with `python3`, exactly in this form. Do
 not put `cd` in front, do not pipe it and do not chain anything after it: this
@@ -36,7 +50,9 @@ the user it cannot be done.
   that ships with this plugin (Tallybrook, a fictional expense software company).
 
 Do not compute the figures yourself and do not read the CSV files directly. Every
-number you quote comes from the report.
+number you quote comes from one of the two runs, totals included. If you need a
+sum the report does not print, get it from the second run. Do not add up a
+column.
 
 ## 2. Know what the account sells
 
@@ -90,13 +106,23 @@ The numbers size the problem. They rarely decide it.
   not to "exclude".
 - Never propose excluding a term because it is expensive. Cost is a reason to
   look, not a verdict.
+- The leads in this report are the ones the platform credits to a search. The
+  CRM does not know which search a lead typed, so the report cannot say what
+  those leads became. A handful of leads on a doubtful family of searches is a
+  reason to ask sales what they were before excluding it, and to say so.
 
 ## 5. Look for what is growing
 
-Compare "Share of clicks" with the column for the weeks before. A group of
-related terms that has doubled or more is news even when each term is small:
-something changed (a new keyword, a looser match, a competitor that stopped
-bidding). Report the group, its combined cost and since when, and put it first.
+Compare "Share of clicks" with the column for the weeks before, in both tables.
+A group of related terms that has doubled or more is news even when each term
+is small: something changed (a new keyword, a looser match, a competitor that
+stopped bidding). The table of words shows it best: a word whose share has
+doubled across all the searches that hold it. Report the group, its cost from
+the second run and since when, and put it first.
+
+A word in that table is a lead, not a verdict. "Gratuit" holds the free
+template and the free trial. Read the searches behind a word before you
+propose it as a negative, and let the second run show you what it would block.
 
 ## 6. Write the review
 
@@ -106,15 +132,26 @@ language, and gloss in a few words the ones the reader may not understand.
 1. **Summary.** Two or three sentences: how much of the listed spend is wasted,
    in euros and as a share, and the one thing to act on first.
 2. **Newly growing**, if anything is.
-3. **Exclude.** A table: term, cost, why (the intent, in a few words), and the
-   negative keyword you propose with its match type. Group by intent. Prefer one
-   phrase-match negative that covers a family ("offre emploi") over a list of
-   exact terms, and check that it does not also block a term you keep. If it
-   would, use exact match and say why.
+3. **Exclude.** A table: the negative keyword you propose with its match type,
+   what it blocks, its cost from the second run, and why (the intent, in a few
+   words). Group by intent. Prefer one phrase-match negative that covers a
+   family ("offre emploi") over a list of exact terms: a family keeps catching
+   the variants nobody has typed yet. The second run lists what each negative
+   blocks. If one of them blocks a term you keep, narrow it or use exact match,
+   run it again and say why.
+   Negatives do not cover close variants. A plural, a missing accent or a
+   misspelling is another search to a negative ("modèle" does not stop
+   "modele" or "modèles"). Add each spelling the report shows, and say that
+   new ones will keep appearing.
 4. **Keep, though it may look like waste.** The terms a hurried review would
    block, with one line each on why they stay.
 5. **Watch.** Unclear terms, and what would settle them.
 6. **What this cannot see.** The platform lists only part of the clicks: quote
    the share the report gives. The rest is spent on searches nobody can review.
+   The report does not see the account's keywords or its existing negative
+   lists either: before applying anything, the user should check each
+   proposal against both, so that a negative does not block a keyword the
+   account bids on or repeat one that is already there. And it covers search
+   campaigns only, not Performance Max.
 
 Do not pad. If a campaign has nothing to exclude, say so in one line.

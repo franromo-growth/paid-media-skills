@@ -60,11 +60,19 @@ one consistent story:
 Rules:
 
 - Size before story. An event is worth a paragraph when it cost or saved real
-  money or leads. Give the euros or the leads.
+  money or leads. Give the euros or the leads, from the line the report prints
+  for each listed campaign. Do not work them out.
 - Do not explain what you cannot explain. "Leads were up in France; spend and
   prices were ordinary, so there is no cause to act on" is a complete sentence.
 - A cause you cannot see in the data is a hypothesis. Write it as one, and say
   what would confirm it (the change history, the auction insights, the budget log).
+- One event, one campaign. Two listed lines belong to the same event only when
+  the report shows what links them: the same campaign, or one market with
+  "Demand" moving the same way. Two campaigns of a market moving in the same
+  week is not a link. Report the second line on its own, with its own
+  confidence, or under "seen and set aside". A check worth asking for (the
+  impression share of a brand campaign that lost clicks while demand was flat)
+  is a line of its own, not part of the headline.
 - Weekly leads in a small market are a handful. Never call a change from 6 to 9
   a trend.
 - If nothing qualifies, the note says nothing happened. Do not promote noise to
@@ -73,9 +81,12 @@ Rules:
 ## 3. Check the month against the plan
 
 The last table sets the month so far against the monthly budget and lead target.
-Report a market only when it is clearly off: spend more than about 10% from the
-budget to date, or a lead gap the report gives a chance under 5%. A market at 25
-leads against 32 with a chance of 12% is on plan as far as anyone can tell.
+Report a market only when it is clearly off: spend the report marks "(off)", or
+a lead gap the report gives a chance under 5%. A market at 25 leads against 32
+with a chance of 12% is on plan as far as anyone can tell. The report widens
+its line for spend in the first third of the month, when a few days decide the
+figure. A market inside the line is on plan: do not list it as something to
+watch.
 
 ## 4. Write the note
 
