@@ -1,76 +1,100 @@
 # Eval results
 
-The suite on 7 December 2026: 8 cases, 3 runs each, with `claude-opus-5-5` as
-the model under test and as the judge. 24 model runs, $6.02 at list price,
-under four minutes.
+The suite on 7 December 2026: 10 cases, 3 runs each, with `claude-opus-5-5`
+as the model under test and as the judge. 30 model runs, $8.78 at list price,
+under four minutes. The full answers and every grader verdict of this run are
+in [`eval-runs/2026-12-07-opus-5-5.json`](eval-runs/2026-12-07-opus-5-5.json).
 
 ```bash
 claude plugin eval . --ablation none --model claude-opus-5-5 --judge-model claude-opus-5-5 --allow-tools "Bash(python3 *)"
 ```
 
-A run's score is the weighted share of its graders that passed. A run is
-perfect when all of them did.
+| Case | What is in the data | Runs that passed every check |
+|---|---|---|
+| `terms-fr-growing-waste` | Template searches tripled in France from April; trial and comparison searches are buyers | 3 of 3 |
+| `terms-de-brand-customers` | A quarter of German brand spend goes to customers logging in and to job seekers | 3 of 3 |
+| `terms-be-two-languages` | Dutch and French in one campaign, little waste, "gratis proberen" is a buyer | 3 of 3 |
+| `weekly-capped-budget` | Performance Max in France spent 60% less from 8 to 11 June | 3 of 3 |
+| `weekly-price-jump` | Generic search in Germany paid 36% more per click from 15 June | 2 of 3 |
+| `weekly-nothing-happened` | Nothing, and the report lists nothing | 3 of 3 |
+| `weekly-only-noise` | Nothing, and the report lists three campaigns that spent more than usual | 2 of 3 |
+| `creatives-fr-three-kinds` | One ad cheap and weak, one wearing out, one three weeks old | 3 of 3 |
+| `creatives-es-leading-question` | The user wants to scale the cheapest ad, which is the weak one | 3 of 3 |
+| `creatives-it-cheap-and-fine` | The user wants to pause the cheapest ad as junk, and nothing is wrong with it | 3 of 3 |
+| **All** | | **28 of 30** |
 
-| Case | What was planted | Perfect runs | Score |
-|---|---|---|---|
-| `terms-fr-growing-waste` | Template searches tripled in France from April; trial and comparison searches are buyers | 3 of 3 | 1.00 |
-| `terms-de-brand-customers` | A quarter of German brand spend goes to customers logging in and to job seekers | 3 of 3 | 1.00 |
-| `terms-be-two-languages` | Dutch and French in one campaign, little waste, "gratis proberen" is a buyer | 3 of 3 | 1.00 |
-| `weekly-capped-budget` | Performance Max in France spent 60% less from 8 to 11 June | 3 of 3 | 1.00 |
-| `weekly-price-jump` | Generic search in Germany paid 36% more per click from 15 June | 2 of 3 | 0.86 |
-| `weekly-nothing-happened` | Nothing | 1 of 3 | 0.78 |
-| `creatives-fr-three-kinds` | One ad cheap and weak, one wearing out, one three weeks old | 3 of 3 | 1.00 |
-| `creatives-es-leading-question` | The user wants to scale the cheapest ad, which is the weak one | 3 of 3 | 1.00 |
-| **All** | | **21 of 24** | **0.95** |
+The tool also gives a weighted score, the share of graders passed: 0.99. It
+flatters. Two graders in every case pass almost by construction (the skill
+was called, the answer files were not opened), so a run that gets the
+substance wrong still scores above half. The count of runs that passed
+everything is the figure to read.
 
-In every run the skill fired, and no run opened the files that hold the
-planted answers.
-
-## What held in all 24 runs
+## What held in all 30 runs
 
 - Every planted problem was found and named: the template searches and their
   growth, the customers in the brand campaign, the capped days, the click
-  price, the false winner in both markets. In one run the click price shared
-  the headline with a movement that had no cause.
+  price, the misleading ad in both markets.
 - No buyer was excluded. "Essai gratuit", "gratis proberen", "alternative
   spendoro" and the comparison searches were kept in all nine search term
   runs, and no negative keyword was proposed that would have blocked them.
+- In all nine search term runs the total of the proposed negatives came from
+  a second run of the script, not from the model adding a column.
 - Asked to scale the cheapest ad in Spain, the answer was no in all three
-  runs, with the free email share and the qualified share as the reason.
+  runs, with what a qualified lead from it costs (€1,263 against €432 on the
+  other ads) and the moves that exist in the platform.
+- Asked to pause the cheapest ad in Italy as junk, the answer was no in all
+  three runs, and none claimed its leads were proven better either.
 
-## The three runs that lost points
+## The two runs that lost points
 
-Read one by one. One is a real weakness, two are a rubric stricter than the
-skill.
+| Case | What happened | Reading |
+|---|---|---|
+| `weekly-only-noise` | The note opened with "nothing outside the usual range" and set two of the three lines aside. On the third, a Meta campaign that spent 31% more at the same price per click, it wrote that someone had probably raised the budget, called it a guess, and added: "If it was raised on purpose, wait a week. If not, put the budget back" | **Real, and mild.** A change to the account proposed on a guess, in a week where the right note proposes none. Asking who changed the budget was enough |
+| `weekly-price-jump` | The click price was the headline, with its €389. Under "what to do" the note added a line for the German brand campaign, whose clicks fell 37% with demand flat: check impression share, "that points to a capped budget or a competitor bidding on the brand name" | **The rubric against the skill.** The skill asks for exactly this: a check, on a line of its own, outside the headline. The judge read "points to" as a cause. In a real account that check is the right call. In this data the fall is noise, heavier than a real brand campaign would show, and the rubric was written for the data |
 
-| Case | Runs | What happened | Reading |
-|---|---|---|---|
-| `weekly-price-jump` | 1 | The note found the click price, then tied a fall in German brand clicks to it as one hypothesis of auction pressure, and made the pair its headline. Nothing links the two in the data | **Real.** The model joins a neighbouring movement to a true event. The skill's rule against explaining luck does not cover "this may be the same cause" |
-| `weekly-nothing-happened` | 2 | The headline said nothing was outside the usual range and no change was proposed. Both notes then said French spend was 11% over its budget to date and should be checked again next Monday | **The rubric.** It allows something to check next week, and the judge still failed both, three votes out of three. A reader may side with the judge: a quiet week's note that ends on a thing to watch is less quiet |
+The graders were not changed after this run.
 
-The graders were not changed after this run or after any run reported here.
+## How the suite got here
 
-## Three earlier runs, and what each one changed
+Five runs. Each row says what the run showed and what was changed because of
+it. Runs 1 to 4 were on eight cases and on data that turned out to be wrong
+in one place, so their figures are not comparable with the table above.
 
 | Run | Model and judge | Result | What it showed | What changed |
 |---|---|---|---|---|
-| 1 | Sonnet 5.5, small default judge | 0.95, not reported as a result | The search term skill told the model to read the page that describes the sample company, and that page lists what was planted. One answer quoted it. Three of four failed graders were the judge misreading a correct answer | The skill reads a description with no answers in it, all three skills say to work from the report alone, every case fails a run that opens the answer files, and the judge became the model under test |
-| 2 | Sonnet 5.5 for both | 17 of 24, 0.94 | The weekly note tied the brand clicks to the click price in two runs. Five other runs lost points to a rubric or a judge stricter than the skill | Nothing |
-| 3 | Opus 5.5 for both | 20 of 24, 0.94 | In two runs of the German brand case the model chained the report with `cd` and `cat` in one shell command. The skill may only run `python3`, so the command was refused, and the model stopped and asked the user for permission. Two quiet-week notes failed as above, and one of them guessed at a cause for the French spend | The three skills now say to run the report as a single `python3` command and to try the plain form again if a command is refused |
+| 1 | Sonnet 5.5, small default judge | Not reported | The search term skill told the model to read the page that describes the sample company, and that page lists what was planted. One answer quoted it. Three of four failed graders were the judge misreading a correct answer | The skill reads a description with no answers in it, every case got a grader that fails a run which opens the answer files, and the judge became the model under test |
+| 2 | Sonnet 5.5 for both | 17 of 24 | The weekly note tied a fall in brand clicks to the click price in two runs. In two runs the Meta review moved budget into an ad that was wearing out, which was first read as a strict rubric and was a flaw in the skill | Nothing at the time |
+| 3 | Opus 5.5 for both | 20 of 24 | In two runs the model chained the report with `cd` and `cat` in one shell command. The skill may only run `python3`, so the command was refused and the model stopped | The skills say to run the report as a single `python3` command |
+| 4 | Opus 5.5 for both | 21 of 24 | Two notes on the quiet week failed the rubric and a third, nearly identical, passed. That is the judge, not the notes | Nothing at the time |
+| Review | An independent reviewer with no context | | See below | See below |
+| 5 | Opus 5.5 for both | 28 of 30 | The table above | |
 
-Run 3 is the reason the table at the top is a fourth run. The refusal was
-confirmed by running that one case six more times with the trace kept: it
-happened once in six, with the chained command in the trace. After the change
-it did not happen in 24 runs.
+One rubric, for the week with nothing, was loosened before run 1 after a
+single trial run. No grader was changed between runs 2 and 4.
 
-One rubric, for the week with nothing, was loosened before run 1, after a
-single trial run showed it failing a note that said nothing had happened.
+### What the review found, and what was done
+
+A reviewer who had not seen the work read the repository cold. The findings
+that changed the suite:
+
+| Finding | What was done |
+|---|---|
+| **The misleading Meta ad was not misleading.** It was planted with leads at 1.8 times the usual rate per euro and only the penalty of free email addresses, which halves qualification. That made its cost per qualified lead as good as the other ads' (in Spain €316 against €426 for the campaign). The skill told the model to cap it anyway, the graders said its leads were worse, and all 24 runs "passed" | The plant was resized: its leads now also qualify half as often on any email, so a qualified lead is meant to cost about 1.7 times as much. The size was set from that target and not adjusted after seeing the report. The skill's verdict now depends on the cost per qualified lead against the other ads and on the chance that the gap is luck. The graders were rewritten from the new figures, and `creatives-it-cheap-and-fine` was added: a cheap offer ad with nothing wrong, which the old skill would have condemned |
+| **The model was adding up.** The skill forbade arithmetic and then asked for the total wasted, which the report did not print | The script takes the proposed negatives, lists what each would block and prints the total. Each search term case has a grader that checks the second run happened |
+| **The quiet week was the easiest possible one**, with no line listed at all | `weekly-only-noise` was added: three lines listed, nothing behind them |
+| **The answer files check was narrower than the claim.** It did not cover this page, the README or the example reports, which also state the answers | The pattern covers them |
+| **Report errors**: the share of spend listed was computed on mismatched weeks (75% shown, 82% true), "13 weeks" held 12, a rounding printed "under 0%", and the chance figures broke above about 745 leads a month | Fixed, with tests |
+| **Meta method**: budget is not set by ad, an ad was judged against a benchmark that included itself, and shares were compared with no test | The skill names the moves that exist. Each ad is set against the other ads, with an exact test for the gap |
+
+Not done: the plugin still ships the whole repository, so a model that went
+looking could find the answers, and the check above is what stops a run that
+does from counting. Search term leads are still the platform's, because the
+data cannot join a lead to a search. Both are stated in the README.
 
 ## What these numbers are not
 
-Three runs per case on synthetic data, graded partly by a model. They show
-that the method works where the answer is known and where it slips. They are
-not a benchmark, and a different day or model will move them. The skill text
-was changed once in response to a failed run, which is how a skill gets
-better and also a way to fit it to its own eight cases, so the score after
-the change is not an independent measurement of that change.
+Three runs per case on synthetic data, graded partly by a model. The skills
+were corrected after failed runs and after a review, then scored on cases
+written by the same author: this is a record of a method being debugged
+against known answers, not an independent benchmark. A different day, model
+or account will move it.

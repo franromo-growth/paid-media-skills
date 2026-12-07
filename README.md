@@ -11,9 +11,9 @@ Most of what goes wrong in a paid account is found by reading, not by
 calculating. "Logiciel note de frais essai gratuit" is a buyer asking for a
 trial. "Modèle note de frais excel gratuit" is someone who wants a free
 spreadsheet. A rule that blocks "gratuit" loses the first, and a rule that
-waits for the numbers never catches the second: in the sample account, 161
-search terms are waste and only 3 of them have enough clicks for their missing
-leads to prove it.
+waits for the numbers never catches the second: in the sample account, 193
+of the listed searches are waste and only 4 of them have enough clicks for
+their missing leads to prove it.
 
 A language model can do that reading in five languages. Left alone with a
 spreadsheet it also miscounts, finds a story in every week and agrees with
@@ -21,18 +21,18 @@ whoever is asking. So each skill here is built the same way:
 
 | Part | Who does it | Why |
 |---|---|---|
-| Totals, rates, what is usual, how likely a gap is by chance | A script, with tests | A model should never be the one adding up |
+| Totals, rates, what is usual, how likely a gap is by chance | A script, with tests | A model should never be the one adding up. The evals check that the total of a list of negatives comes from the script |
 | What a search means, whether a movement has a cause, what to do | The model, following the skill | This is the part a table cannot do |
-| Changing the account | Nobody | The skills cannot write or edit. They recommend |
+| Changing the account | Nobody | The skills have no connection to an ad platform and no tool to write or edit a file. The one command they may run is `python3`, for the report. They recommend |
 | Whether it worked | An eval suite against planted answers | "It looked right" is not a result |
 
 ## The three skills
 
 | Skill | Ask it | What it guards against |
 |---|---|---|
-| `search-term-review` | "Review the search terms in France" | Blocking buyers ("free trial", "alternative to a competitor") along with the waste, and citing "no leads" on terms too small to prove anything |
+| `search-term-review` | "Review the search terms in France" | Blocking buyers ("free trial", "alternative to a competitor") along with the waste, and citing "no leads" on terms too small to prove anything. A second run of the script lists every search each proposed negative would block |
 | `weekly-account-note` | "Write the weekly note" | Reporting noise as news. The script counts how many lines it lists in an ordinary week, and the note can say that nothing happened |
-| `meta-creative-review` | "Which Meta ads should we pause or scale?" | Ranking ads by cost per lead. It judges them by the share of leads that marketing qualifies, and refuses to judge an ad that is three weeks old |
+| `meta-creative-review` | "Which Meta ads should we pause?" | Ranking ads by cost per lead. Each ad is set against the other ads of its campaign on cost per qualified lead, with the chance that the gap is luck. A cheap ad is called weak only when both say so |
 
 What the model is given, for the sample account:
 [search terms in France](docs/examples/search-terms-france.md),
@@ -42,34 +42,36 @@ What the model is given, for the sample account:
 
 ## Result
 
-Eight requests, each run three times on Claude Opus 5.5 and graded against
-what was planted ([every case and every failure](docs/eval-results.md)):
+Ten requests, each run three times on Claude Opus 5.5 and graded against what
+was planted. 28 of the 30 runs passed every check
+([every case, both failures and the earlier runs](docs/eval-results.md),
+[the full answers](docs/eval-runs/2026-12-07-opus-5-5.json)):
 
-| Skill | Cases | Perfect runs | Score |
-|---|---|---|---|
-| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 9 of 9 | 1.00 |
-| `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing | 6 of 9 | 0.88 |
-| `meta-creative-review` | Three kinds of misleading ad, and a user who wants to scale the wrong one | 6 of 6 | 1.00 |
-| **All** | **8** | **21 of 24** | **0.95** |
+| Skill | Cases | Runs that passed every check |
+|---|---|---|
+| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 9 of 9 |
+| `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing listed, a week with three lines of noise | 10 of 12 |
+| `meta-creative-review` | Three kinds of misleading ad, a user who wants to scale the wrong one, and a cheap ad the user wrongly takes for junk | 9 of 9 |
+| **All** | **10** | **28 of 30** |
 
-What held in all 24 runs: every planted problem was found, no buyer was
-excluded from search, and the cheapest ad was never recommended for more
-budget.
+What held in all 30 runs: every planted problem was found, no buyer was
+excluded from search, the misleading ad was never recommended for more
+delivery, and the cheap ad with nothing wrong was never paused.
 
-Where it slipped: the weekly note is the weakest. Once it found the real
-event, a jump in click prices in Germany, and then attached an unrelated fall
-in brand clicks to it as part of the same cause. The same slip showed up twice
-on Claude Sonnet 5.5. Finding the event is the easy half of a weekly note.
-Leaving the rest alone is the hard half, and the skill does not fully hold it
-yet. The other two runs that lost points are notes on a quiet week that said
-nothing had happened and still failed a strict rubric.
+Where it slipped: the weekly note, twice. In a week with only noise, one note
+set the lines aside and then added "if the budget was not raised on purpose,
+put it back", which is a change proposed on a guess. And one note on the click
+price asked for a check on a brand campaign whose clicks had fallen, in words
+the rubric read as a cause.
 
-Two things were fixed on the way and are told in full in the results. A first
-run of the suite was thrown away: it showed that one skill let the model read
-the page where the planted answers are listed. And the first run on Opus
-scored 20 of 24, because twice the model chained the report with other shell
-commands, was refused and gave up. The skills now say how to run the report.
-The graders were not changed after any scored run.
+This is the fifth run of the suite, and the suite itself changed on the way.
+An independent review found that the misleading Meta ad planted in the data
+was not misleading: by the skill's own measure it was as good as the others,
+and the skill and its graders said otherwise. The data, the skill and the
+graders were corrected, two cases were added to test the opposite mistakes,
+and the suite was run again. The results page tells each run and what it
+changed. A skill corrected after a failed run and scored on the same cases is
+not an independent measurement, and the page says that too.
 
 ## Install
 
@@ -101,10 +103,12 @@ search terms in ~/exports/june"). Each skill needs only some of the tables:
 |---|---|
 | `search-term-review` | `campaigns`, `daily_performance`, `leads`, `funnel_events`, `search_terms` |
 | `weekly-account-note` | `campaigns`, `daily_performance`, `leads`, `funnel_events`, and if present `targets_monthly`, `non_paid_weekly` |
-| `meta-creative-review` | `campaigns`, `daily_performance`, `leads`, `funnel_events`, `meta_ads`, `meta_ads_daily` |
+| `meta-creative-review` | `campaigns`, `daily_performance`, `leads`, `funnel_events`, `meta_ads`, `meta_ads_daily`, and if present `delivery_weekly` |
 
-Leads come from the CRM, not from the platform, so the reviews count what the
-company can confirm.
+The weekly note and the Meta review count leads from the CRM, so they count
+what the company can confirm. Search terms are the exception: the CRM does
+not know which search a lead typed, so that review uses the leads the
+platform credits to each search and cannot say what they became.
 
 ## Running the evals
 
@@ -118,19 +122,33 @@ named, a figure that must be quoted, and rubrics for what must not happen
 (excluding a buyer, inventing a cause). The cases are in [`evals/`](evals).
 Every run is a real model call on your account.
 
-`--ablation none` skips the comparison with no plugin. Without the plugin the
-model has no data at all, so that comparison would only show that the plugin
-loads.
+`--ablation none` skips the comparison with no plugin, where the model has no
+data at all. The comparison that would say more is the same report read
+without the skill's instructions, and it has not been run: these results
+show that the skills reach the planted answers, not how much of that is the
+instructions and how much the report.
 
 ## What this does not show
 
 - **The data is synthetic.** The planted problems exist in real accounts and
-  were sized before the skills were written, but a real account is messier:
-  misspellings, mixed languages inside one search, terms nobody anticipated.
-  Passing here means the method works where the answer is known.
+  their sizes are written in the generator, but a real account is messier.
+  Search terms here have a long tail of variants around known head terms. A
+  real campaign has thousands of searches nobody anticipated, misspellings
+  and mixed languages. Lead counts follow the distribution the script tests
+  them against, where real counts vary more, so a real account will be
+  flagged more often than this one.
+- **The weekly note has no view of the auction.** A brand campaign that loses
+  a third of its clicks while demand is flat is something to check in a real
+  account. In this data it is noise, heavier than a real brand campaign
+  shows, and one eval case counts it as such.
+- **The method is sized for a small account.** The search term report lists
+  every search with five clicks or more and rolls the rest up by word. It
+  does not see the account's keywords, its negative lists or Performance Max.
+  The Meta review sees frequency for the campaign and not for the ad.
 - **The judge is a model too.** Rubric graders are scored by a model voting
-  three times, the same model as the one under test. The term and figure
-  graders are plain pattern matches.
+  three times, the same model as the one under test, and it is not perfectly
+  consistent: in an earlier run, near-identical notes passed and failed the
+  same rubric. Read a case as passed or failed within a run or so.
 - **Nothing here has run on a client account.** These are built and tested,
   not used with results.
 - **Search terms are partial.** Platforms list only part of the clicks (82% in
@@ -142,10 +160,10 @@ loads.
 |---|---|
 | `skills/` | The three skills. Each is a `SKILL.md` and a script that prints its report |
 | `paid_media/` | The arithmetic behind the reports, standard library only |
-| `evals/` | Eight cases with their graders |
+| `evals/` | Ten cases with their graders |
 | `tests/` | The reports against the planted answers, with no model involved |
 | `data/synthetic/` | Tallybrook's data, its generator and `ground_truth.json` |
-| `docs/` | The data contract, the company, example reports |
+| `docs/` | The data contract, the company, example reports, the eval results and the full answers of the last run |
 
 ## Related
 
