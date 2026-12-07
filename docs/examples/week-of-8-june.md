@@ -26,6 +26,8 @@ Campaigns with 2 or more days under 60% of what that weekday usually spends:
 | fr_google_pmax | 2026-06-10 (Wed) | €25 | €66 |
 | fr_google_pmax | 2026-06-11 (Thu) | €24 | €70 |
 
+fr_google_pmax over the whole week: €225 against a usual €413, 91 clicks against 177, €2.47 per click against €2.42.
+
 The other 36 campaigns are inside their usual range.
 This report lists 1 lines this week. Over the 26 weeks before it listed a median of 4 a week, so that many are to be expected with nothing behind them.
 

@@ -135,6 +135,8 @@ def review(data: Data, market: str | None = None, week: date | None = None) -> d
                 usual_leads=usual_leads,
                 moves=moves,
                 days=_low_days(data, campaign_id, week),
+                clicks=(now["clicks"], statistics.median(w["clicks"] for w in before)),
+                cpc=(cpc(now), statistics.median([c for w in before if (c := cpc(w))] or [0.0])),
             )
         )
     markets = defaultdict(lambda: dict(cost=0.0, leads=0, usual_cost=0.0, usual_leads=0.0))
@@ -321,6 +323,15 @@ def render(data: Data, market: str | None = None) -> str:
                 ["Campaign", "Day", "Spend", "Usual for that weekday"],
                 [[name, f"{d[0]} ({d[0]:%a})", eur(d[1]), eur(d[2])] for name, d in days],
             )
+            for c in moved:
+                if c["days"] and c["cpc"][0]:
+                    out += [
+                        f"{c['campaign_id']} over the whole week: {eur(c['now']['cost'])} "
+                        f"against a usual {eur(c['usual_cost'])}, {c['clicks'][0]:,} clicks "
+                        f"against {c['clicks'][1]:,.0f}, {eur(c['cpc'][0], 2)} per click "
+                        f"against {eur(c['cpc'][1], 2)}.",
+                        "",
+                    ]
     usual = usual_lines(data, week, market)
     out += [
         f"The other {len(r['campaigns']) - len(moved)} campaigns are inside their usual range."

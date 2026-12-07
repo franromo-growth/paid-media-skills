@@ -29,6 +29,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--as-of 2026-06-14] [--market F
 Do not compute figures yourself and do not read the CSV files directly. Every
 number you quote comes from the report.
 
+Work only from the report. Do not open other files of the plugin: its `docs/`
+and `data/` folders describe how the sample data was built, and a review that
+has read them proves nothing.
+
 ## 2. Decide what is an event
 
 The report compares each campaign with its previous eight weeks and lists what

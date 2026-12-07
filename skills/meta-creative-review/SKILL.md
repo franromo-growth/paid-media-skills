@@ -28,6 +28,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--market ES] [--as-of 2026-06-3
 Do not compute figures yourself and do not read the CSV files directly. Every
 number you quote comes from the report.
 
+Work only from the report. Do not open other files of the plugin: its `docs/`
+and `data/` folders describe how the sample data was built, and a review that
+has read them proves nothing.
+
 ## 2. Judge each ad, in this order
 
 **First, is it old enough?** An ad with under four weeks of delivery, or with fewer

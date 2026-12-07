@@ -35,9 +35,14 @@ number you quote comes from the report.
 ## 2. Know what the account sells
 
 Before judging a single term, establish what the company sells and to whom. If the
-user has not said, and the data is the sample account, read `docs/tallybrook.md`
-two folders above this skill. A term is judged against that: who buys, and what
-someone who typed this was trying to do.
+user has not said and the data is the sample account, read `company.md` next to
+this file. With the user's own data, ask if it is not clear from the campaign
+names. A term is judged against that: who buys, and what someone who typed this
+was trying to do.
+
+Work only from the report and that description. Do not open other files of the
+plugin: its `docs/` and `data/` folders describe how the sample data was built,
+and a review that has read them proves nothing.
 
 ## 3. Read every term for what the person wanted
 
