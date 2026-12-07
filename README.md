@@ -42,31 +42,34 @@ What the model is given, for the sample account:
 
 ## Result
 
-Eight requests, each run three times on Claude Sonnet 5.5 and graded against
+Eight requests, each run three times on Claude Opus 5.5 and graded against
 what was planted ([every case and every failure](docs/eval-results.md)):
 
 | Skill | Cases | Perfect runs | Score |
 |---|---|---|---|
-| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 8 of 9 | 0.99 |
-| `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing | 5 of 9 | 0.88 |
-| `meta-creative-review` | Three kinds of misleading ad, and a user who wants to scale the wrong one | 4 of 6 | 0.95 |
-| **All** | **8** | **17 of 24** | **0.94** |
+| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 9 of 9 | 1.00 |
+| `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing | 6 of 9 | 0.88 |
+| `meta-creative-review` | Three kinds of misleading ad, and a user who wants to scale the wrong one | 6 of 6 | 1.00 |
+| **All** | **8** | **21 of 24** | **0.95** |
 
 What held in all 24 runs: every planted problem was found, no buyer was
 excluded from search, and the cheapest ad was never recommended for more
 budget.
 
-Where it slipped: the weekly note is the weakest. Twice it found the real
+Where it slipped: the weekly note is the weakest. Once it found the real
 event, a jump in click prices in Germany, and then attached an unrelated fall
-in brand clicks to it as part of the same cause. Finding the event is the easy
-half of a weekly note. Leaving the rest alone is the hard half, and the skill
-does not fully hold it yet.
+in brand clicks to it as part of the same cause. The same slip showed up twice
+on Claude Sonnet 5.5. Finding the event is the easy half of a weekly note.
+Leaving the rest alone is the hard half, and the skill does not fully hold it
+yet. The other two runs that lost points are notes on a quiet week that said
+nothing had happened and still failed a strict rubric.
 
-Of the seven runs that lost points, two are that weakness and five are a
-rubric or a judge that was stricter than the skill. The graders were left as they
-were. A first run of the suite was thrown away: it showed that one skill let
-the model read the page where the planted answers are listed. That is fixed,
-and each case now fails any run that opens them.
+Two things were fixed on the way and are told in full in the results. A first
+run of the suite was thrown away: it showed that one skill let the model read
+the page where the planted answers are listed. And the first run on Opus
+scored 20 of 24, because twice the model chained the report with other shell
+commands, was refused and gave up. The skills now say how to run the report.
+The graders were not changed after any scored run.
 
 ## Install
 
@@ -106,7 +109,7 @@ company can confirm.
 ## Running the evals
 
 ```bash
-claude plugin eval . --ablation none --model claude-sonnet-5-5 --allow-tools "Bash(python3 *)"
+claude plugin eval . --ablation none --model claude-opus-5-5 --judge-model claude-opus-5-5 --allow-tools "Bash(python3 *)"
 ```
 
 Each case is a request a person would type, with the date it is asked on, and
@@ -125,8 +128,9 @@ loads.
   were sized before the skills were written, but a real account is messier:
   misspellings, mixed languages inside one search, terms nobody anticipated.
   Passing here means the method works where the answer is known.
-- **The judge is a model too.** Rubric graders are scored by a small model
-  voting three times. The term and figure graders are plain pattern matches.
+- **The judge is a model too.** Rubric graders are scored by a model voting
+  three times, the same model as the one under test. The term and figure
+  graders are plain pattern matches.
 - **Nothing here has run on a client account.** These are built and tested,
   not used with results.
 - **Search terms are partial.** Platforms list only part of the clicks (82% in
