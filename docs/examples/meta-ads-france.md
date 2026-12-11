@@ -1,6 +1,6 @@
 # Meta ads, as of 2026-06-30
 
-Everything is the last 91 days unless it says otherwise. "Qualified" is the share of leads that marketing qualified within 14 days, counting only leads old enough to have had that time, and the cost of a qualified lead counts the spend of those same days. "The other ads" are the rest of the campaign with that ad left out. "Gap by luck" is the chance of a difference in qualified share at least this large between the ad and the other ads if their leads were really alike: under 5% the difference is real, above 20% these counts cannot tell them apart. The trend sets the last 28 days against the 12 weeks before. Leads are the CRM's, by the ad recorded on the landing page.
+Everything is the last 91 days unless it says otherwise. "Qualified" is the share of leads that marketing qualified within 14 days, counting only leads old enough to have had that time, and the cost of a qualified lead counts the spend of those same days. "The other ads" are the rest of the campaign with that ad left out. "Gap by luck" is the chance of a difference in qualified share at least this large between the ad and the other ads if their leads were really alike. Under 5%, luck alone would rarely give it, though with several ads in a campaign one of them can cross that line by chance. Above 20%, these counts cannot tell them apart. The trend sets the last 28 days against the 12 weeks before. Leads are the CRM's, by the ad recorded on the landing page.
 
 ## fr_meta
 

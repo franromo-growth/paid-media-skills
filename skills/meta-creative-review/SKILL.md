@@ -46,13 +46,15 @@ verdict is "wait", with the date it can be judged. Not "promising" and not
 "weak": a cost per lead on two leads is not information.
 
 **Second, what do its leads become?** The report sets each ad against the other
-ads of its campaign, with that ad left out, and gives the chance that the
-difference in qualified share is luck. Read the three together: the qualified
+ads of its campaign, with that ad left out, and gives how often luck alone
+would produce a difference in qualified share this large. Read the three together: the qualified
 share, the cost per qualified lead, and "Gap by luck".
 
 - A false winner has all three: cheaper leads than the other ads, a cost per
-  qualified lead clearly above theirs, and a gap that luck does not explain
-  (under about 5%). A high share of free email addresses is the usual reason
+  qualified lead clearly above theirs, and a gap that luck alone would rarely
+  give (under about 5%). With many ads in one campaign, one of them can cross
+  that line by chance, so an ad only just under it is worth watching for
+  another few weeks rather than pausing. A high share of free email addresses is the usual reason
   and is worth naming. The platform will keep feeding it because it wins on
   cost per lead. Say what a qualified lead from it really costs next to what it
   costs on the other ads.

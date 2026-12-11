@@ -32,7 +32,7 @@ whoever is asking. So each skill here is built the same way:
 |---|---|---|
 | `search-term-review` | "Review the search terms in France" | Blocking buyers ("free trial", "alternative to a competitor") along with the waste, and citing "no leads" on terms too small to prove anything. A second run of the script lists every search each proposed negative would block |
 | `weekly-account-note` | "Write the weekly note" | Reporting noise as news. The script counts how many lines it lists in an ordinary week, and the note can say that nothing happened |
-| `meta-creative-review` | "Which Meta ads should we pause?" | Ranking ads by cost per lead. Each ad is set against the other ads of its campaign on cost per qualified lead, with the chance that the gap is luck. A cheap ad is called weak only when both say so |
+| `meta-creative-review` | "Which Meta ads should we pause?" | Ranking ads by cost per lead. Each ad is set against the other ads of its campaign on cost per qualified lead, and on qualified share with how often luck alone would give a gap that large. A cheap ad is called weak only when both say so |
 
 What the model is given, for the sample account:
 [search terms in France](docs/examples/search-terms-france.md),
@@ -165,11 +165,20 @@ instructions and how much the report.
 | `data/synthetic/` | Tallybrook's data, its generator and `ground_truth.json` |
 | `docs/` | The data contract, the company, example reports, the eval results and the full answers of the last run |
 
+## How it was built
+
+This repo is also an example of how I work with AI. I wrote the brief,
+decided the method and what to plant in the data, and directed Claude Code
+through the build. When reviews found a flaw, I decided what to change and
+what to leave, and the reasons are in [docs/eval-results.md](docs/eval-results.md). Most of the code is
+Claude's. The method and the decisions are mine.
+
 ## Related
 
 Same company, same data: [crm-to-bidding](https://github.com/franromo-growth/crm-to-bidding)
 turns CRM revenue into conversion values, and
 [growth-budget-planner](https://github.com/franromo-growth/growth-budget-planner)
-decides where the next euro goes.
+decides where the next euro goes. The rules behind all three are in
+[growth-operating-manual](https://github.com/franromo-growth/growth-operating-manual).
 
 MIT licence.

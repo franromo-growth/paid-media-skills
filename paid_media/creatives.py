@@ -136,8 +136,9 @@ def render(data: Data, market: str | None = None) -> str:
         'counts the spend of those same days. "The other ads" are the rest of the '
         'campaign with that ad left out. "Gap by luck" is the chance of a difference in '
         "qualified share at least this large between the ad and the other ads if their "
-        "leads were really alike: under 5% the difference is real, above 20% these "
-        f"counts cannot tell them apart. The trend sets the last {RECENT_DAYS} days "
+        "leads were really alike. Under 5%, luck alone would rarely give it, though with "
+        "several ads in a campaign one of them can cross that line by chance. Above 20%, "
+        f"these counts cannot tell them apart. The trend sets the last {RECENT_DAYS} days "
         f"against the {BASE_DAYS // 7} weeks before. Leads are the CRM's, by the ad "
         "recorded on the landing page.",
         "",
