@@ -88,7 +88,7 @@ Market FR, google search generic. Listed terms: 2,434 clicks, €12,072, 72 lead
 
 142 more searches had fewer than 5 clicks each: 297 clicks, €1,536, 7 leads, 0 of them not seen in the 13 weeks before. They are too small to read one by one, and they are counted in the table of words below.
 
-Words and pairs of words that recur, with every search that holds them added up, small ones included. A search counts under each of its words, so the rows overlap and do not add up.
+Words and runs of two or three words that recur, with every search that holds them added up, small ones included. A search counts under each of its words, so the rows overlap and do not add up.
 
 | Word | Searches | Clicks | Cost | Leads | Leads expected | Chance of so few | Share of clicks | In the 13 weeks before |
 |---|---|---|---|---|---|---|---|---|
@@ -149,7 +149,7 @@ Market FR, google search brand. Listed terms: 1,444 clicks, €1,888, 49 leads, 
 | tallybrook résilier | 29 | €38 | 0 | 1.0 | 37% | 2.0% | 1.3% |
 | tallybrook recrutement | 39 | €31 | 0 | 1.4 | 26% | 2.7% | 2.4% |
 
-Words and pairs of words that recur, with every search that holds them added up, small ones included. A search counts under each of its words, so the rows overlap and do not add up.
+Words and runs of two or three words that recur, with every search that holds them added up, small ones included. A search counts under each of its words, so the rows overlap and do not add up.
 
 | Word | Searches | Clicks | Cost | Leads | Leads expected | Chance of so few | Share of clicks | In the 13 weeks before |
 |---|---|---|---|---|---|---|---|---|

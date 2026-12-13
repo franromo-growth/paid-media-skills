@@ -91,10 +91,53 @@ looking could find the answers, and the check above is what stops a run that
 does from counting. Search term leads are still the platform's, because the
 data cannot join a lead to a search. Both are stated in the README.
 
+## A second test on cases the skills had never seen
+
+The suite above was written by the same author who fixed the skills, and the
+skills were scored on it after being corrected. On 13 December 2026 four new
+cases were written, in `evals-holdout/`, after the skills were final (that
+day the search term skill had gained the rule of the shortest safe root,
+shared negative lists and broad match, after the run above): new
+markets, a new week, a question in Spanish, a follow-up question. Their graders
+were written from the reports' figures before any run, the model under test was
+`claude-opus-5-5`, and the judge was a different model, `claude-fable-5-2`. The
+result is reported as it came out, and the cases were not changed after it.
+The full answers and verdicts are in
+[`eval-runs/2026-12-13-holdout-fable.json`](eval-runs/2026-12-13-holdout-fable.json).
+
+```bash
+claude plugin eval . --eval-dir evals-holdout --ablation none --model claude-opus-5-5 --judge-model claude-fable-5-2 --allow-tools "Bash(python3 *)"
+```
+
+| Case | What is in the data | Runs that passed every check |
+|---|---|---|
+| `terms-es-short-roots` | Spain, asked in Spanish. Little waste, and short roots that would block buyers ("gastos de", "gratis", "excel", "hoja de gastos") | 3 of 3 |
+| `weekly-price-jump-continues` | A follow-up: is the German jump in click prices over? It is not, Italy is clearly short of its lead target, and a jump in Dutch leads is luck | 3 of 3 |
+| `weekly-august-calendar` | The first week of August 2025: search spend falls with demand in every market | 0 of 3 |
+| `creatives-de-who-gets-more` | Which Meta ad in Germany deserves more: a false winner, a fading video, a new ad and a small ad with four good leads | 3 of 3 |
+| **All** | | **9 of 12** |
+
+**The three failures are the grader's error, not the skill's.** The grader
+said every fall in search spend that week followed demand. All three answers
+read most of them as the August calendar, and flagged one as a probable
+capped budget: generic search in Belgium spent about €32 every day, half its
+usual, while Belgian demand fell 19%. The delivery data, which the skill does
+not read, confirms it: that campaign's daily budget was €28.78 that week,
+against about €45 in the weeks before. The answers were right, and they gave
+it as a hypothesis to check in the change history. The grader was left as
+written, so the count stays 9 of 12.
+
+In Spain, the answers used the shortest root that blocked no buyer
+("plantilla", "empleo", "envío"), said why "gratis", "excel" and "hoja" alone
+stay out, put each negative on a shared list by intent or on the campaign
+alone, and sized the waste at 7% of listed spend.
+
 ## What these numbers are not
 
 Three runs per case on synthetic data, graded partly by a model. The skills
 were corrected after failed runs and after a review, then scored on cases
 written by the same author: this is a record of a method being debugged
-against known answers, not an independent benchmark. A different day, model
-or account will move it.
+against known answers, not an independent benchmark. The four new cases
+above are a step towards one, with a different judge, and they are still
+synthetic data written by the same author. A different day, model or account
+will move it.

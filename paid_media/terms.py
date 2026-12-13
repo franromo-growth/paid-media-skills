@@ -39,13 +39,16 @@ def words_of(term: str) -> list[str]:
 def blocks(negative: str, term: str) -> bool:
     """Whether a negative keyword stops a search.
 
-    `[exact]` stops that search only. Anything else is phrase match: the
+    `[exact]` stops that search only. `broad:words` stops any search that
+    holds all those words, in any order. Anything else is phrase match: the
     words of the negative, in order and together, somewhere in the search.
     Negatives match the words as typed: no plurals, no misspellings.
     """
     negative = negative.strip().lower()
     if negative.startswith("[") and negative.endswith("]"):
         return words_of(negative[1:-1]) == words_of(term)
+    if negative.startswith("broad:"):
+        return set(words_of(negative[len("broad:") :])) <= set(words_of(term))
     want, have = words_of(negative), words_of(term)
     return any(have[i : i + len(want)] == want for i in range(len(have) - len(want) + 1))
 
@@ -122,12 +125,13 @@ def review(data: Data, market: str | None = None, weeks: int = WEEKS) -> list[di
 
 
 def _words(listed: list, total: dict, before: dict, before_total: int) -> list[dict]:
-    """Words and pairs of words that recur, with everything typed around them added up."""
+    """Words and runs of two or three words that recur, with everything typed around them."""
     groups = defaultdict(lambda: dict(terms=set(), clicks=0, cost=0.0, leads=0))
     for t in listed:
         tokens = words_of(t["term"])
         grams = {w for w in tokens if len(w) > 2}
-        grams |= {" ".join(tokens[i : i + 2]) for i in range(len(tokens) - 1)}
+        for size in (2, 3):
+            grams |= {" ".join(tokens[i : i + size]) for i in range(len(tokens) - size + 1)}
         for gram in grams:
             cell = groups[gram]
             cell["terms"].add(t["term"])
@@ -152,7 +156,8 @@ def _words(listed: list, total: dict, before: dict, before_total: int) -> list[d
                 share_before=earlier / before_total if before_total else None,
             )
         )
-    # A pair that holds exactly the same searches as one of its words adds nothing.
+    # A longer run that holds exactly the same searches as a shorter one adds nothing:
+    # the shorter root is kept, because it also catches the variants not typed yet.
     seen, kept = set(), []
     for row in sorted(out, key=lambda w: (-w["cost"], len(w["word"]), w["word"])):
         key = (row["terms"], row["clicks"], round(row["cost"], 2))
@@ -231,8 +236,9 @@ def render(data: Data, market: str | None = None, weeks: int = WEEKS) -> str:
             ]
         if c["words"]:
             out += [
-                "Words and pairs of words that recur, with every search that holds them "
-                "added up, small ones included. A search counts under each of its words, "
+                "Words and runs of two or three words that recur, with every search that "
+                "holds them added up, small ones included. A search counts under each of its "
+                "words, "
                 "so the rows overlap and do not add up.",
                 "",
             ]

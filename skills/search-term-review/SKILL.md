@@ -18,7 +18,8 @@ output is a recommendation.
 Run the report. It reads the account's CSV files and prints, for every search
 campaign, each listed term with its cost, its leads, the leads it should have
 had and how its share of clicks has moved. Searches with a handful of clicks
-are not listed one by one: they are added up under the words they share, in a
+are not listed one by one: they are added up under the words, and runs of two or
+three words, that they share, in a
 second table.
 
 ```bash
@@ -26,8 +27,9 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" [--market FR] [--as-of 2026-06-3
 ```
 
 Once you know which negative keywords you would propose, run it a second time
-with them, separated by `|`. Write exact match as `[the search]`, anything
-else is phrase match:
+with them, separated by `|`. Write exact match as `[the search]`, broad match
+as `broad:the words` (all of them, in any order), and anything else is phrase
+match:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/report.py" --market FR --as-of 2026-06-30 --negatives "modèle|offre emploi|[spendoro connexion]"
@@ -134,11 +136,26 @@ language, and gloss in a few words the ones the reader may not understand.
 2. **Newly growing**, if anything is.
 3. **Exclude.** A table: the negative keyword you propose with its match type,
    what it blocks, its cost from the second run, and why (the intent, in a few
-   words). Group by intent. Prefer one phrase-match negative that covers a
-   family ("offre emploi") over a list of exact terms: a family keeps catching
-   the variants nobody has typed yet. The second run lists what each negative
-   blocks. If one of them blocks a term you keep, narrow it or use exact match,
-   run it again and say why.
+   words). Group by intent.
+   - **The shortest root that is safe.** Start from the shortest word or run
+     of words that carries the unwanted intent ("qu'est-ce" before "qu'est-ce
+     qu'une"): it keeps catching the variants nobody has typed yet. Lengthen
+     it only when the second run shows it blocks a search you keep ("frais
+     de" would block "frais de déplacement", so the negative is "frais de
+     notaire"). Use exact match for a single search whose words also appear
+     in searches you keep.
+   - **Broad match** (`broad:`) when the same words arrive in any order
+     ("modèle gratuit", "gratuit modèle"), and only if the second run shows
+     it blocks nothing you keep.
+   - **Shared lists or one campaign.** Say where each negative belongs. An
+     intent that is waste in every campaign of the account goes to a shared
+     list, named by intent (jobs, templates, information, private persons),
+     so one list serves every campaign and new campaigns start with it. An
+     intent that is waste only here stays on this campaign: a competitor's
+     customers in generic search, the company's own customers in brand
+     search. These lists are a starting point: which intents are waste
+     depends on what the business sells, and a word that is waste for one
+     company is a buyer for another.
    Negatives do not cover close variants. A plural, a missing accent or a
    misspelling is another search to a negative ("modèle" does not stop
    "modele" or "modèles"). Add each spelling the report shows, and say that

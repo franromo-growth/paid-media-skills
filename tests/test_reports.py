@@ -124,6 +124,8 @@ class SearchTerms(unittest.TestCase):
         self.assertFalse(terms.blocks("modèle", "modèles note de frais"))
         self.assertTrue(terms.blocks("[tallybrook app]", "tallybrook app"))
         self.assertFalse(terms.blocks("[tallybrook app]", "tallybrook app login"))
+        self.assertTrue(terms.blocks("broad:modèle gratuit", "gratuit modèle note de frais"))
+        self.assertFalse(terms.blocks("broad:modèle gratuit", "modèle note de frais"))
 
     def test_negatives_are_added_up_once_and_show_what_they_block(self):
         c = self.review["fr_google_search_generic"]

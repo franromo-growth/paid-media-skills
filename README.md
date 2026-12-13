@@ -54,6 +54,11 @@ was planted. 28 of the 30 runs passed every check
 | `meta-creative-review` | Three kinds of misleading ad, a user who wants to scale the wrong one, and a cheap ad the user wrongly takes for junk | 9 of 9 |
 | **All** | **10** | **28 of 30** |
 
+Then four new cases the skills had never seen, judged by a different model
+(Claude Fable 5.2): 9 of 12 runs passed every check, and the three that failed
+were right where the grader was wrong, as
+[the results page](docs/eval-results.md) shows.
+
 What held in all 30 runs: every planted problem was found, no buyer was
 excluded from search, the misleading ad was never recommended for more
 delivery, and the cheap ad with nothing wrong was never paused.
@@ -95,7 +100,7 @@ Without a folder, the skills read the sample account that ships with the
 plugin: Tallybrook, a fictional company that sells expense software in six
 European markets ([what it is and what was planted in it](docs/tallybrook.md)).
 
-To review a real account, export it to CSV files with the columns in the
+To review a real account, export it to CSV files, from the ad platforms and from the CRM or the data warehouse, with the columns in the
 [data contract](docs/data_contract.md) and say where they are ("review the
 search terms in ~/exports/june"). Each skill needs only some of the tables:
 
@@ -161,9 +166,10 @@ instructions and how much the report.
 | `skills/` | The three skills. Each is a `SKILL.md` and a script that prints its report |
 | `paid_media/` | The arithmetic behind the reports, standard library only |
 | `evals/` | Ten cases with their graders |
+| `evals-holdout/` | Four cases written after the skills were final, judged by another model |
 | `tests/` | The reports against the planted answers, with no model involved |
 | `data/synthetic/` | Tallybrook's data, its generator and `ground_truth.json` |
-| `docs/` | The data contract, the company, example reports, the eval results and the full answers of the last run |
+| `docs/` | The data contract, the company, example reports, the eval results and the full answers of both runs |
 
 ## How it was built
 
