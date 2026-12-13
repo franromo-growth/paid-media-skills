@@ -146,7 +146,8 @@ language, and gloss in a few words the ones the reader may not understand.
      in searches you keep.
    - **Broad match** (`broad:`) when the same words arrive in any order
      ("modèle gratuit", "gratuit modèle"), and only if the second run shows
-     it blocks nothing you keep.
+     it blocks nothing you keep. Broad match negatives are Google's: in
+     Microsoft Advertising use phrase or exact.
    - **Shared lists or one campaign.** Say where each negative belongs. An
      intent that is waste in every campaign of the account goes to a shared
      list, named by intent (jobs, templates, information, private persons),
@@ -156,10 +157,11 @@ language, and gloss in a few words the ones the reader may not understand.
      search. These lists are a starting point: which intents are waste
      depends on what the business sells, and a word that is waste for one
      company is a buyer for another.
-   Negatives do not cover close variants. A plural, a missing accent or a
-   misspelling is another search to a negative ("modèle" does not stop
-   "modele" or "modèles"). Add each spelling the report shows, and say that
-   new ones will keep appearing.
+   Negatives do not cover close variants. A plural, a synonym or the same
+   word with or without its accent is another search to a negative
+   ("modèle" does not stop "modèles" or "modele"). Google does cover
+   misspellings and capital letters on its own. Add each plural and accent
+   form the report shows, and say that new ones will keep appearing.
 4. **Keep, though it may look like waste.** The terms a hurried review would
    block, with one line each on why they stay.
 5. **Watch.** Unclear terms, and what would settle them.

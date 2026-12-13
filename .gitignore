@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 evals/results/
 evals-holdout/results/
+uv.lock

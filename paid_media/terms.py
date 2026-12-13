@@ -42,7 +42,7 @@ def blocks(negative: str, term: str) -> bool:
     `[exact]` stops that search only. `broad:words` stops any search that
     holds all those words, in any order. Anything else is phrase match: the
     words of the negative, in order and together, somewhere in the search.
-    Negatives match the words as typed: no plurals, no misspellings.
+    Negatives match the words as typed: no plurals, no accent variants.
     """
     negative = negative.strip().lower()
     if negative.startswith("[") and negative.endswith("]"):
@@ -256,8 +256,9 @@ def render_negatives(data: Data, negatives: list[str], market: str | None, weeks
         f"# What these negative keywords would have blocked, {start} to {end}",
         "",
         "Phrase match unless written `[like this]`, which is exact. A negative stops the "
-        "words as typed: it does not cover plurals, accents left out or misspellings, so "
-        "each spelling seen in the report needs its own. Read the list of searches each "
+        "words as typed: it does not cover plurals or a word with its accent left out, "
+        "so each form seen in the report needs its own (Google does cover misspellings). "
+        "Read the list of searches each "
         "one blocks before applying it.",
         "",
     ]

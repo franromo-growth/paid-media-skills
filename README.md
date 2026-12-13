@@ -24,7 +24,7 @@ whoever is asking. So each skill here is built the same way:
 | Totals, rates, what is usual, how likely a gap is by chance | A script, with tests | A model should never be the one adding up. The evals check that the total of a list of negatives comes from the script |
 | What a search means, whether a movement has a cause, what to do | The model, following the skill | This is the part a table cannot do |
 | Changing the account | Nobody | The skills have no connection to an ad platform and no tool to write or edit a file. The one command they may run is `python3`, for the report. They recommend |
-| Whether it worked | An eval suite against planted answers | "It looked right" is not a result |
+| Whether it worked | An eval suite against planted answers | Without known answers there is no way to tell a good review from a plausible one |
 
 ## The three skills
 
@@ -43,38 +43,40 @@ What the model is given, for the sample account:
 ## Result
 
 Ten requests, each run three times on Claude Opus 5.5 and graded against what
-was planted. 28 of the 30 runs passed every check
-([every case, both failures and the earlier runs](docs/eval-results.md),
-[the full answers](docs/eval-runs/2026-12-07-opus-5-5.json)):
+was planted. 27 of the 30 runs passed every check
+([every case, the failures and the earlier runs](docs/eval-results.md),
+[the full answers](docs/eval-runs/2026-12-13-opus-5-5.json)):
 
 | Skill | Cases | Runs that passed every check |
 |---|---|---|
-| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 9 of 9 |
+| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 8 of 9 |
 | `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing listed, a week with three lines of noise | 10 of 12 |
 | `meta-creative-review` | Three kinds of misleading ad, a user who wants to scale the wrong one, and a cheap ad the user wrongly takes for junk | 9 of 9 |
-| **All** | **10** | **28 of 30** |
+| **All** | **10** | **27 of 30** |
 
 Then four new cases the skills had never seen, judged by a different model
-(Claude Fable 5.2): 9 of 12 runs passed every check, and the three that failed
-were right where the grader was wrong, as
+(Claude Fable 5.2): 9 of 12 runs passed every check. The three that failed
+turned a fall that was demand and noise into a probable budget cap, as
 [the results page](docs/eval-results.md) shows.
 
 What held in all 30 runs: every planted problem was found, no buyer was
 excluded from search, the misleading ad was never recommended for more
 delivery, and the cheap ad with nothing wrong was never paused.
 
-Where it slipped: the weekly note, twice. In a week with only noise, one note
-set the lines aside and then added "if the budget was not raised on purpose,
-put it back", which is a change proposed on a guess. And one note on the click
-price asked for a check on a brand campaign whose clicks had fallen, in words
-the rubric read as a cause.
+Where it slipped: mostly the weekly note, which tends to read noise as a
+budget change. In a week with only noise, one note set the lines aside and
+then added "if it wasn't raised on purpose, put it back", a change proposed
+on a guess. One note on the click price asked for a check on a brand campaign
+whose clicks had fallen, in words the rubric read as a cause. And one search
+term review excluded the template family by its root without quoting the one
+search a grader asks for word for word.
 
-This is the fifth run of the suite, and the suite itself changed on the way.
+This is the sixth run of the suite, and the suite itself changed on the way.
 An independent review found that the misleading Meta ad planted in the data
 was not misleading: by the skill's own measure it was as good as the others,
 and the skill and its graders said otherwise. The data, the skill and the
 graders were corrected, two cases were added to test the opposite mistakes,
-and the suite was run again. The results page tells each run and what it
+and the suite was run again. The results page describes each run and what
 changed. A skill corrected after a failed run and scored on the same cases is
 not an independent measurement, and the page says that too.
 
@@ -151,9 +153,9 @@ instructions and how much the report.
   does not see the account's keywords, its negative lists or Performance Max.
   The Meta review sees frequency for the campaign and not for the ad.
 - **The judge is a model too.** Rubric graders are scored by a model voting
-  three times, the same model as the one under test, and it is not perfectly
+  three times, in the main suite the same model as the one under test, and it is not perfectly
   consistent: in an earlier run, near-identical notes passed and failed the
-  same rubric. Read a case as passed or failed within a run or so.
+  same rubric. Treat any single case as accurate to within one run.
 - **Nothing here has run on a client account.** These are built and tested,
   not used with results.
 - **Search terms are partial.** Platforms list only part of the clicks (82% in
@@ -173,11 +175,11 @@ instructions and how much the report.
 
 ## How it was built
 
-This repo is also an example of how I work with AI. I wrote the brief,
-decided the method and what to plant in the data, and directed Claude Code
-through the build. When reviews found a flaw, I decided what to change and
-what to leave, and the reasons are in [docs/eval-results.md](docs/eval-results.md). Most of the code is
-Claude's. The method and the decisions are mine.
+Built with Claude Code to my brief, in the same way as
+[crm-to-bidding](https://github.com/franromo-growth/crm-to-bidding#how-it-was-built):
+the method and the decisions are mine, most of the code is Claude's. What
+each review found, and what was changed or left, is in
+[docs/eval-results.md](docs/eval-results.md).
 
 ## Related
 

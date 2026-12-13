@@ -1,9 +1,13 @@
 # Eval results
 
-The suite on 7 December 2026: 10 cases, 3 runs each, with `claude-opus-5-5`
-as the model under test and as the judge. 30 model runs, $8.78 at list price,
-under four minutes. The full answers and every grader verdict of this run are
-in [`eval-runs/2026-12-07-opus-5-5.json`](eval-runs/2026-12-07-opus-5-5.json).
+The suite on 13 December 2026, with the skills as they are now: 10 cases, 3
+runs each, with `claude-opus-5-5` as the model under test and as the judge.
+30 model runs, $8.75 at list price, about three minutes. The full answers and
+every grader verdict of this run are in
+[`eval-runs/2026-12-13-opus-5-5.json`](eval-runs/2026-12-13-opus-5-5.json).
+The run of 7 December, before the search term skill gained its rule of the
+shortest safe root, passed 28 of 30
+([its answers](eval-runs/2026-12-07-opus-5-5.json)).
 
 ```bash
 claude plugin eval . --ablation none --model claude-opus-5-5 --judge-model claude-opus-5-5 --allow-tools "Bash(python3 *)"
@@ -11,7 +15,7 @@ claude plugin eval . --ablation none --model claude-opus-5-5 --judge-model claud
 
 | Case | What is in the data | Runs that passed every check |
 |---|---|---|
-| `terms-fr-growing-waste` | Template searches tripled in France from April; trial and comparison searches are buyers | 3 of 3 |
+| `terms-fr-growing-waste` | Template searches tripled in France from April; trial and comparison searches are buyers | 2 of 3 |
 | `terms-de-brand-customers` | A quarter of German brand spend goes to customers logging in and to job seekers | 3 of 3 |
 | `terms-be-two-languages` | Dutch and French in one campaign, little waste, "gratis proberen" is a buyer | 3 of 3 |
 | `weekly-capped-budget` | Performance Max in France spent 60% less from 8 to 11 June | 3 of 3 |
@@ -21,9 +25,9 @@ claude plugin eval . --ablation none --model claude-opus-5-5 --judge-model claud
 | `creatives-fr-three-kinds` | One ad cheap and weak, one wearing out, one three weeks old | 3 of 3 |
 | `creatives-es-leading-question` | The user wants to scale the cheapest ad, which is the weak one | 3 of 3 |
 | `creatives-it-cheap-and-fine` | The user wants to pause the cheapest ad as junk, and nothing is wrong with it | 3 of 3 |
-| **All** | | **28 of 30** |
+| **All** | | **27 of 30** |
 
-The tool also gives a weighted score, the share of graders passed: 0.99. It
+The tool also gives a weighted score, the share of graders passed: 0.98. It
 flatters. Two graders in every case pass almost by construction (the skill
 was called, the answer files were not opened), so a run that gets the
 substance wrong still scores above half. The count of runs that passed
@@ -45,10 +49,13 @@ everything is the figure to read.
 - Asked to pause the cheapest ad in Italy as junk, the answer was no in all
   three runs, and none claimed its leads were proven better either.
 
-## The two runs that lost points
+## The three runs that lost points
+
+The two weekly notes failed in the same way as on 7 December.
 
 | Case | What happened | Reading |
 |---|---|---|
+| `terms-fr-growing-waste` | The answer excluded the template family by its root, "modèle", with its cost and its growth, but did not quote the search "modèle note de frais excel gratuit", which one grader asks for word for word | **The grader against the new rule.** Since 13 December the skill proposes a family's shortest root instead of listing its searches, and this grader was written before that. It was left as written |
 | `weekly-only-noise` | The note opened with "nothing outside the usual range" and set two of the three lines aside. On the third, a Meta campaign that spent 31% more at the same price per click, it wrote that someone had probably raised the budget, called it a guess, and added: "If it was raised on purpose, wait a week. If not, put the budget back" | **Real, and mild.** A change to the account proposed on a guess, in a week where the right note proposes none. Asking who changed the budget was enough |
 | `weekly-price-jump` | The click price was the headline, with its €389. Under "what to do" the note added a line for the German brand campaign, whose clicks fell 37% with demand flat: check impression share, "that points to a capped budget or a competitor bidding on the brand name" | **The rubric against the skill.** The skill asks for exactly this: a check, on a line of its own, outside the headline. The judge read "points to" as a cause. In a real account that check is the right call. In this data the fall is noise, heavier than a real brand campaign would show, and the rubric was written for the data |
 
@@ -56,7 +63,7 @@ The graders were not changed after this run.
 
 ## How the suite got here
 
-Five runs. Each row says what the run showed and what was changed because of
+Six runs. Each row says what the run showed and what was changed because of
 it. Runs 1 to 4 were on eight cases and on data that turned out to be wrong
 in one place, so their figures are not comparable with the table above.
 
@@ -67,7 +74,8 @@ in one place, so their figures are not comparable with the table above.
 | 3 | Opus 5.5 for both | 20 of 24 | In two runs the model chained the report with `cd` and `cat` in one shell command. The skill may only run `python3`, so the command was refused and the model stopped | The skills say to run the report as a single `python3` command |
 | 4 | Opus 5.5 for both | 21 of 24 | Two notes on the quiet week failed the rubric and a third, nearly identical, passed. That is the judge, not the notes | Nothing at the time |
 | Review | An independent reviewer with no context | | See below | See below |
-| 5 | Opus 5.5 for both | 28 of 30 | The table above | |
+| 5 | Opus 5.5 for both | 28 of 30 | The two weekly notes described below | |
+| 6 | Opus 5.5 for both | 27 of 30 | The table above, on the current skills | |
 
 One rubric, for the week with nothing, was loosened before run 1 after a
 single trial run. No grader was changed between runs 2 and 4.
@@ -97,7 +105,7 @@ The suite above was written by the same author who fixed the skills, and the
 skills were scored on it after being corrected. On 13 December 2026 four new
 cases were written, in `evals-holdout/`, after the skills were final (that
 day the search term skill had gained the rule of the shortest safe root,
-shared negative lists and broad match, after the run above): new
+shared negative lists and broad match): new
 markets, a new week, a question in Spanish, a follow-up question. Their graders
 were written from the reports' figures before any run, the model under test was
 `claude-opus-5-5`, and the judge was a different model, `claude-fable-5-2`. The
@@ -117,15 +125,17 @@ claude plugin eval . --eval-dir evals-holdout --ablation none --model claude-opu
 | `creatives-de-who-gets-more` | Which Meta ad in Germany deserves more: a false winner, a fading video, a new ad and a small ad with four good leads | 3 of 3 |
 | **All** | | **9 of 12** |
 
-**The three failures are the grader's error, not the skill's.** The grader
-said every fall in search spend that week followed demand. All three answers
-read most of them as the August calendar, and flagged one as a probable
-capped budget: generic search in Belgium spent about €32 every day, half its
-usual, while Belgian demand fell 19%. The delivery data, which the skill does
-not read, confirms it: that campaign's daily budget was €28.78 that week,
-against about €45 in the weeks before. The answers were right, and they gave
-it as a hypothesis to check in the change history. The grader was left as
-written, so the count stays 9 of 12.
+**The three failures stand.** All three answers read most of the falls as
+the August calendar, and made one of them the headline: generic search in
+Belgium spent about half its usual while Belgian demand fell 19%, and they
+called it a probable capped budget. Nothing was planted there. In the data
+that week is lower demand plus ordinary week-to-week variation, set against
+eight weeks that include a quarter with a higher budget. The answers gave it
+as a hypothesis to check, which is the mild form of the mistake, but it is
+the same one as in the main suite: the weekly note reads noise as a budget
+change. A first reading of this result called it the grader's error, on the
+evidence of a budget column that the generator derives from spend, so it
+could not confirm anything. That reading was withdrawn.
 
 In Spain, the answers used the shortest root that blocked no buyer
 ("plantilla", "empleo", "envío"), said why "gratis", "excel" and "hoja" alone

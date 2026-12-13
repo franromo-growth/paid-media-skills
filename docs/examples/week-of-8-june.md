@@ -31,7 +31,7 @@ Each of these campaigns over the whole week, so nothing has to be added up:
 - fr_google_pmax: €225 spent against a usual €425, 91 clicks against 177, €2.47 per click against €2.42, 2 leads against a usual 2.9. At the usual price its clicks would have cost €5 less.
 
 The other 36 campaigns are inside their usual range.
-This report lists 1 lines this week. Over the 26 weeks before it listed a median of 4 a week, so that many are to be expected with nothing behind them.
+This report lists 1 line this week. Over the 26 weeks before it listed a median of 4 a week, so that many are to be expected with nothing behind them.
 
 ## Month to 2026-06-14 against the plan
 

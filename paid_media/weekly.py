@@ -347,7 +347,8 @@ def render(data: Data, market: str | None = None) -> str:
         f"The other {len(r['campaigns']) - len(moved)} campaigns are inside their usual range."
         if moved
         else "",
-        f"This report lists {lines(r)} lines this week. Over the {HISTORY_WEEKS} weeks before "
+        f"This report lists {lines(r)} line{'' if lines(r) == 1 else 's'} this week. "
+        f"Over the {HISTORY_WEEKS} weeks before "
         f"it listed a median of {usual:.0f} a week, so that many are to be expected with "
         "nothing behind them."
         if usual is not None
