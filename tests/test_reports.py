@@ -186,6 +186,21 @@ class Weekly(unittest.TestCase):
         self.assertIn("- de_google_search_generic: €1,469 spent against a usual €1,195", text)
         self.assertIn("At the usual price its clicks would have cost €389 less.", text)
 
+    def test_search_spend_is_set_against_demand(self):
+        # August: Belgian generic search spends half, and demand explains it.
+        text = weekly.render(load(as_of=date(2025, 8, 11)))
+        line = next(x for x in text.splitlines() if x.startswith("- be_google_search_generic"))
+        self.assertIn("BE demand moved -19%", line)
+        self.assertIn("inside the usual range once demand is counted", line)
+        # Performance Max is not search: its budget is set, not driven by searches.
+        text = weekly.render(load(as_of=date(2026, 6, 14)))
+        line = next(x for x in text.splitlines() if x.startswith("- fr_google_pmax"))
+        self.assertNotIn("demand", line)
+        # May: French generic search falls far more than demand explains.
+        text = weekly.render(load(as_of=date(2026, 5, 18)))
+        line = next(x for x in text.splitlines() if x.startswith("- fr_google_search_generic"))
+        self.assertIn("spreads away even once demand is counted", line)
+
     def test_a_campaign_with_no_usual_leads_is_not_listed_for_one_lead(self):
         data = load(as_of=date(2026, 6, 21))
         week = weekly.last_full_week(data.as_of)

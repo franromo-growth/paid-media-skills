@@ -28,6 +28,7 @@ from .data import (
 BASE_WEEKS = 8
 FAR = 4.0  # spreads away from the usual before a number is listed
 SMALL = 0.15  # ...and a change smaller than this is never listed
+QUIET_DEMAND = 0.05  # demand that moved less than this explains nothing
 RARE = 0.005  # chance below which a count of leads is listed
 LOW_DAY = 0.6  # a day that spends under this share of its usual weekday...
 LOW_DAYS = 2  # ...is listed when the week has at least this many
@@ -75,6 +76,13 @@ def _distance(now: float | None, before: list) -> tuple:
     # A floor: eight quiet weeks should not make 3% look like an event.
     spread = max(spread, 0.04 * abs(usual))
     return usual, now / usual - 1, (now - usual) / spread
+
+
+def _spread(before: list) -> float:
+    """The same spread as `_distance`, for a usual value set some other way."""
+    usual = statistics.median(before)
+    spread = 1.4826 * statistics.median(abs(x - usual) for x in before)
+    return max(spread, 0.04 * abs(usual))
 
 
 def review(data: Data, market: str | None = None, week: date | None = None) -> dict:
@@ -135,6 +143,8 @@ def review(data: Data, market: str | None = None, week: date | None = None) -> d
                 market=campaign["market"],
                 now=now,
                 usual_cost=statistics.median(w["cost"] for w in before),
+                cost_spread=_spread([w["cost"] for w in before]),
+                search=campaign["campaign_type"].startswith("search"),
                 usual_leads=usual_leads,
                 moves=moves,
                 days=_low_days(data, campaign_id, week),
@@ -164,6 +174,30 @@ def review(data: Data, market: str | None = None, week: date | None = None) -> d
         campaigns=sorted(campaigns, key=lambda c: -c["now"]["cost"]),
         markets=dict(markets),
         month=_month(data, week + timedelta(days=6), market),
+    )
+
+
+def _with_demand(c: dict, demand: float | None) -> str:
+    """For search, how much of a change in spend the market's demand explains."""
+    if not c["search"] or demand is None or not c["usual_cost"]:
+        return ""
+    expected = c["usual_cost"] * (1 + demand)
+    gap = c["now"]["cost"] - expected
+    away = gap / c["cost_spread"]
+    inside = abs(away) < FAR or abs(gap) < SMALL * c["usual_cost"]
+    return (
+        f" Search spend follows demand, and {c['market']} demand moved "
+        f"{signed(demand)}: following it, about {eur(expected)} was to be expected. "
+        f"The week is {eur(abs(gap))} {'below' if gap < 0 else 'above'} that, "
+        + (
+            f"{abs(away):.1f} spreads away even once demand is counted."
+            if not inside
+            else "inside the usual range once demand is counted: the calendar and "
+            "ordinary variation."
+            if abs(demand) >= QUIET_DEMAND
+            else "inside the usual week-to-week range. Demand barely moved, so this is "
+            "ordinary variation, not the calendar."
+        )
     )
 
 
@@ -340,6 +374,7 @@ def render(data: Data, market: str | None = None) -> str:
                 f"{eur(c['cpc'][1], 2)}, {c['now']['leads']} leads against a usual "
                 f"{c['usual_leads']:.1f}. At the usual price its clicks would have cost "
                 f"{eur(abs(price))} {'less' if price > 0 else 'more'}."
+                + _with_demand(c, r["demand"].get(c["market"]))
             ]
         out += [""]
     usual = usual_lines(data, week, market)

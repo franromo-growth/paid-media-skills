@@ -51,9 +51,10 @@ one consistent story:
 
 | Pattern | What it usually is |
 |---|---|
-| Spend down on consecutive days, then back, clicks down with it, cost per click unchanged | A budget that was capped or a campaign that was limited. Ask who changed it |
+| Spend down on consecutive days, then back, clicks down with it, cost per click unchanged | A budget that was capped or a campaign that was limited, once demand is ruled out (below). Ask who changed it |
 | Cost per click up sharply, spend the same, clicks down | Auction pressure: a competitor, a bid strategy change, a lost quality signal. Name the date it starts |
 | Spend and clicks moving together across several campaigns of a market, with "Demand" moving the same way | The calendar. Not an event in the account |
+| A search campaign whose line says the week is inside the usual range | Demand and ordinary variation, however large the fall looks. Call it the calendar only when the line says demand moved; when it says demand barely moved, it is variation. Set it aside |
 | Leads far from usual, with spend, clicks and cost per click all ordinary | Almost always luck, at this volume. Say it is unexplained and do not invent a cause |
 | One measure a little past the threshold, nothing else moving | Noise |
 
@@ -66,6 +67,21 @@ Rules:
   prices were ordinary, so there is no cause to act on" is a complete sentence.
 - A cause you cannot see in the data is a hypothesis. Write it as one, and say
   what would confirm it (the change history, the auction insights, the budget log).
+- Count demand before you suspect a budget. For each listed search campaign
+  the report says how much spend the market's demand would explain. When the
+  week is inside the usual range, set it aside: the calendar if demand moved,
+  ordinary variation if it did not.
+  When it is still outside, a budget is one possible cause among others (a
+  paused keyword, a lost signal, a change in the auction): ask who changed it,
+  and what the impression share lost to budget says.
+- A guess never carries a change to the account. Do not recommend restoring,
+  raising or cutting a budget, or editing a campaign, on a cause nobody has
+  confirmed. The step is the check. Once someone confirms the cause, what to
+  change is their decision.
+- A campaign often spends far less for a week with nothing behind
+  it, and the report says how many lines a week usually come from nowhere. An
+  unconfirmed fall is the headline only when it is the largest thing that
+  happened that week in euros or leads.
 - One event, one campaign. Two listed lines belong to the same event only when
   the report shows what links them: the same campaign, or one market with
   "Demand" moving the same way. Two campaigns of a market moving in the same

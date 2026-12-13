@@ -43,35 +43,36 @@ What the model is given, for the sample account:
 ## Result
 
 Ten requests, each run three times on Claude Opus 5.5 and graded against what
-was planted. 27 of the 30 runs passed every check
+was planted. 28 of the 30 runs passed every check
 ([every case, the failures and the earlier runs](docs/eval-results.md),
 [the full answers](docs/eval-runs/2026-12-13-opus-5-5.json)):
 
 | Skill | Cases | Runs that passed every check |
 |---|---|---|
-| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 8 of 9 |
+| `search-term-review` | France (waste that is growing), Germany (brand), Belgium (two languages) | 9 of 9 |
 | `weekly-account-note` | A capped budget, a jump in click prices, a week with nothing listed, a week with three lines of noise | 10 of 12 |
 | `meta-creative-review` | Three kinds of misleading ad, a user who wants to scale the wrong one, and a cheap ad the user wrongly takes for junk | 9 of 9 |
-| **All** | **10** | **27 of 30** |
+| **All** | **10** | **28 of 30** |
 
-Then four new cases the skills had never seen, judged by a different model
-(Claude Fable 5.2): 9 of 12 runs passed every check. The three that failed
-turned a fall that was demand and noise into a probable budget cap, as
-[the results page](docs/eval-results.md) shows.
+Then new cases the skills had never seen, judged by a different model
+(Claude Fable 5.2). On the first four, 9 of 12 runs passed: the weekly note
+read a fall that was demand and noise as a probable budget cap. The report
+now sets search spend against demand and the skill proposes no change on a
+guess. On six cases, two of them written for that change before it was
+made, 17 of 18 runs passed. [The results page](docs/eval-results.md) gives
+both rounds and why the second is not an independent measurement.
 
 What held in all 30 runs: every planted problem was found, no buyer was
 excluded from search, the misleading ad was never recommended for more
 delivery, and the cheap ad with nothing wrong was never paused.
 
-Where it slipped: mostly the weekly note, which tends to read noise as a
-budget change. In a week with only noise, one note set the lines aside and
-then added "if it wasn't raised on purpose, put it back", a change proposed
-on a guess. One note on the click price asked for a check on a brand campaign
-whose clicks had fallen, in words the rubric read as a cause. And one search
-term review excluded the template family by its root without quoting the one
-search a grader asks for word for word.
+Where it lost points: the weekly note on the click price, twice. Both
+notes put the price first and proposed no change, then asked for a check on
+a brand campaign whose clicks had fallen, which the skill asks for and the
+rubric counts as acting. Before the last change, the weekly note also read
+noise as a budget change and once proposed undoing it.
 
-This is the sixth run of the suite, and the suite itself changed on the way.
+This is the eighth run of the suite, and the suite itself changed on the way.
 An independent review found that the misleading Meta ad planted in the data
 was not misleading: by the skill's own measure it was as good as the others,
 and the skill and its graders said otherwise. The data, the skill and the
@@ -168,7 +169,7 @@ instructions and how much the report.
 | `skills/` | The three skills. Each is a `SKILL.md` and a script that prints its report |
 | `paid_media/` | The arithmetic behind the reports, standard library only |
 | `evals/` | Ten cases with their graders |
-| `evals-holdout/` | Four cases written after the skills were final, judged by another model |
+| `evals-holdout/` | Six cases written after the main suite, judged by another model |
 | `tests/` | The reports against the planted answers, with no model involved |
 | `data/synthetic/` | Tallybrook's data, its generator and `ground_truth.json` |
 | `docs/` | The data contract, the company, example reports, the eval results and the full answers of both runs |
